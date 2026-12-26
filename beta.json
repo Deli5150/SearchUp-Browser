@@ -1,24 +1,24 @@
 {
- "code": 20,
- "name": "0.12-beta9",
+ "code": 21,
+ "name": "0.12-beta10",
  "minSdk": 31,
  "beta": true,
- "notes": "Play with the logo when no tabs are open: drag it around, or swipe beside it to spin it. Pull down from the top of a page to refresh. Site search shortcuts have a new look and their own keyboard shortcuts, like yt. Editing a pin has a new look and an icon picker. The app no longer opens the search box at launch; turn on Start With Search in Settings to bring it back.",
+ "notes": "The welcome tour now ends by showing you the logo you can play with.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta9/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta10/SearchUP-arm64-v8a.apk",
    "size": 22649517,
-   "sha256": "be7236249e79f6f29411f6fae65c02d2836c1ff6dd1bd4eeec11c6b148409ccc"
+   "sha256": "8824075f031d2e5581ca0b7aac25695840c35e2031336d50ab4b1b45110b8ba0"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta9/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta10/SearchUP-armeabi-v7a.apk",
    "size": 17897281,
-   "sha256": "a7d41ad65a128c720b76c2d8e89da403f307504c72a55026dff585e6a9a58497"
+   "sha256": "80e80662ed4be724dd43c0d690a5a89f91a7e21aa3a9eaba90e460913122cfaa"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta9/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta10/SearchUP-x86_64.apk",
    "size": 23660095,
-   "sha256": "f7fa360e014c7045c1a0fabbc1dfcd37c70ee03a9ca2691f34ce38521b0834f2"
+   "sha256": "920b8104b2b873bdcdf5efd76ad68c432a1b55c794c4cfb96485379e438a83d2"
   }
  }
 }
