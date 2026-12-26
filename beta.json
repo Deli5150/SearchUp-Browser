@@ -1,24 +1,24 @@
 {
- "code": 23,
- "name": "0.12-beta12",
+ "code": 24,
+ "name": "0.12-beta13",
  "minSdk": 31,
  "beta": true,
- "notes": "Passwords from your password manager now fill in properly. New Passwords page in Settings, with Google Password Manager. Closing your last private tab takes you back to your main tabs. Closed sites no longer get stuck when you swipe them away. The tab layout menu shows what each layout looks like.",
+ "notes": "A Start a Search button for your control center: add it in Settings, Search. SearchUP now works with Firefox on your computer too, and Send to Email has the links for both Chrome and Firefox. Tabs sent from your computer no longer get lost when your phone has none open.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta12/SearchUP-arm64-v8a.apk",
-   "size": 22666321,
-   "sha256": "ed481ba90f7808c675fa274530c171b802114af39047b9676107f8bb963e0ee4"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta13/SearchUP-arm64-v8a.apk",
+   "size": 22668025,
+   "sha256": "61d695fac36b95a057c047f0d073a14d543567855a276e3d95bd0100337c4e8f"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta12/SearchUP-armeabi-v7a.apk",
-   "size": 17914085,
-   "sha256": "f531ebaac3d7195c7750bd6062ea0871ae22ef1ed3a90f0604a85d72e8d6c0f6"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta13/SearchUP-armeabi-v7a.apk",
+   "size": 17915789,
+   "sha256": "1b4e76b1a5e4a43dd538996232276e58514a368d2a614688f2f9d4f129e6ba77"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta12/SearchUP-x86_64.apk",
-   "size": 23676899,
-   "sha256": "990d604f76091518d7f613af6dcce3ee459d302b5840509f8b213bf295545878"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta13/SearchUP-x86_64.apk",
+   "size": 23678603,
+   "sha256": "802c4298a3a8a846d9d865e31b44977e37e9b5492ccffaaef1a833adabd6228e"
   }
  }
 }
