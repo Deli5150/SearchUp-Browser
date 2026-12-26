@@ -1,24 +1,24 @@
 {
- "code": 18,
- "name": "0.12-beta7",
+ "code": 19,
+ "name": "0.12-beta8",
  "minSdk": 31,
  "beta": true,
- "notes": "Private mode now shows search suggestions as you type. They come from your private search engine, without cookies; turn them off in Settings > Search. Set as Default Browser is now at the top of Settings.",
+ "notes": "A new button at the top left of the tab switcher closes all your open tabs, after asking you first. Close All Tabs in the menu now asks too.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta7/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta8/SearchUP-arm64-v8a.apk",
    "size": 22600365,
-   "sha256": "74dcd2426b1821381964ecdbb5eae84833c75cc4b7e8dad91438f29f4b6e2962"
+   "sha256": "1d8c3c553edc1fc2840282c1e0ed7b97dcd0b21d82088a513d435f817873051c"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta7/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta8/SearchUP-armeabi-v7a.apk",
    "size": 17848129,
-   "sha256": "545a192140ea1f7b08733f602616f943e2dffc3cfc91fe44d5959537caf18a16"
+   "sha256": "c7943ab6743fa69451a2aab35b1d64d84b87a8b7992411cc25a0962ceaf528fa"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta7/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta8/SearchUP-x86_64.apk",
    "size": 23610943,
-   "sha256": "9aac1fa40a50a742d5981df82e6c53a690bb38114f959910a839b3a0bc88b964"
+   "sha256": "02e233fd940752fc591b5b72dd7e14ce4ff2e604cabd2a55d662f56bd6b622d3"
   }
  }
 }
