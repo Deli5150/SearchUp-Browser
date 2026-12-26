@@ -1,24 +1,24 @@
 {
- "code": 17,
- "name": "0.12-beta6",
+ "code": 18,
+ "name": "0.12-beta7",
  "minSdk": 31,
  "beta": true,
- "notes": "In the Grid and List layouts, tabs now stay in the order you opened them. In Grid, new ones are added at the end. Cards and Drawer still bring the tab you open to the front. Private mode no longer offers AI search.",
+ "notes": "Private mode now shows search suggestions as you type. They come from your private search engine, without cookies; turn them off in Settings > Search. Set as Default Browser is now at the top of Settings.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta6/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta7/SearchUP-arm64-v8a.apk",
    "size": 22600365,
-   "sha256": "50084f0503ee404c5aadb7d227790bf1658ff2ce3f2f221286c57fb3572113d3"
+   "sha256": "74dcd2426b1821381964ecdbb5eae84833c75cc4b7e8dad91438f29f4b6e2962"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta6/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta7/SearchUP-armeabi-v7a.apk",
    "size": 17848129,
-   "sha256": "dde507ab1ff90de8c17f5dc2c1ab33ee6639d3428df15e7ffcbf73f8946c0f01"
+   "sha256": "545a192140ea1f7b08733f602616f943e2dffc3cfc91fe44d5959537caf18a16"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta6/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta7/SearchUP-x86_64.apk",
    "size": 23610943,
-   "sha256": "2da618536908ca221619c7cb3c89488dd8b9605081e7eb3c24b64cf5353f4a4f"
+   "sha256": "9aac1fa40a50a742d5981df82e6c53a690bb38114f959910a839b3a0bc88b964"
   }
  }
 }
