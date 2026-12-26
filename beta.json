@@ -1,24 +1,24 @@
 {
- "code": 15,
- "name": "0.12-beta4",
+ "code": 16,
+ "name": "0.12-beta5",
  "minSdk": 31,
  "beta": true,
- "notes": "Fixes the search box glitching when you leave the app and come back. The Grid tab layout now puts each tab in its own rounded frame, and the blue outline around the last tab is gone.",
+ "notes": "With no tabs open, the app now starts with the search box open and ready to type. Turn it off in Settings > Search > Start With Search.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta4/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta5/SearchUP-arm64-v8a.apk",
    "size": 22600365,
-   "sha256": "f76d2f1fa5ec04464952908c68e0f3785d02a52c8806d7db66b3f411e34020f9"
+   "sha256": "a168e8ac7f0dace6266dacd2c048385ea441b930f0ba6b2037f44811d2d48d73"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta4/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta5/SearchUP-armeabi-v7a.apk",
    "size": 17848129,
-   "sha256": "fa1727dc780a9c289a1a01f84bc8227c641712cecf07372b254f3b8835e515c2"
+   "sha256": "214296d57594c2be2fe9b94e1cab87531a7d24c4ad62a9c5533a97bef1c97f56"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta4/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta5/SearchUP-x86_64.apk",
    "size": 23610943,
-   "sha256": "68633687c83bfc06a4e049b8533e2121767c98fc473485344b36a5fede97f23f"
+   "sha256": "8c76e9d191cc547d0101e16a7bee89993c3a4c3a5908db94f59fa1cb5e208837"
   }
  }
 }
