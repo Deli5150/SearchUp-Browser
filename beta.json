@@ -1,24 +1,24 @@
 {
- "code": 12,
- "name": "0.12-beta1",
+ "code": 13,
+ "name": "0.12-beta2",
  "minSdk": 31,
  "beta": true,
- "notes": "Meet SearchUP: the app has its name and a new logo, and so does the Chrome extension.",
+ "notes": "Install any website as an app from the page menu. Search shortcuts in a list, with each site's colors and logo. Google sync for settings, pins and tab layout. An animated welcome tour.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/mobile-browser-releases/releases/download/v0.12-beta1/SearchUP-arm64-v8a.apk",
-   "size": 22091023,
-   "sha256": "9b5b7b1e611f8b35318d61f0fe270e3c66fddf55224cbdad3de56e23435d6b8a"
+   "url": "https://github.com/Deli5150/mobile-browser-releases/releases/download/v0.12-beta2/SearchUP-arm64-v8a.apk",
+   "size": 22469293,
+   "sha256": "55c5dafb46b696af38004b9a2ab86f01963d25b06395bfd19d6baf164188f4df"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/mobile-browser-releases/releases/download/v0.12-beta1/SearchUP-armeabi-v7a.apk",
-   "size": 17338787,
-   "sha256": "c5ecce2204acfeccdfe05f4d01157a1284219ae950101df3f5b28d598d0d9589"
+   "url": "https://github.com/Deli5150/mobile-browser-releases/releases/download/v0.12-beta2/SearchUP-armeabi-v7a.apk",
+   "size": 17717057,
+   "sha256": "d7cbe67c91fa3b9fc4f8c8930addd5ee9ab6ce9b79fd18621d9c1af88c7c132e"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/mobile-browser-releases/releases/download/v0.12-beta1/SearchUP-x86_64.apk",
-   "size": 23101601,
-   "sha256": "1287a922944e4d0b470446f46166f42e7ea96ac0f9a7f4b8f7cdd9f802144fad"
+   "url": "https://github.com/Deli5150/mobile-browser-releases/releases/download/v0.12-beta2/SearchUP-x86_64.apk",
+   "size": 23479871,
+   "sha256": "8f176853a23f5f9dfecfdebd1f3ff2259f791efd3286c3c0e4848d072ba89c8f"
   }
  }
 }
