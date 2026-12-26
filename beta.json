@@ -1,24 +1,24 @@
 {
- "code": 24,
- "name": "0.12-beta13",
+ "code": 25,
+ "name": "0.12-beta14",
  "minSdk": 31,
  "beta": true,
- "notes": "A Start a Search button for your control center: add it in Settings, Search. SearchUP now works with Firefox on your computer too, and Send to Email has the links for both Chrome and Firefox. Tabs sent from your computer no longer get lost when your phone has none open.",
+ "notes": "The welcome tour now shows the mini player, right after the smart buttons. The page about playing with the logo has a new, simpler animation that matches the rest of the tour.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta13/SearchUP-arm64-v8a.apk",
-   "size": 22668025,
-   "sha256": "61d695fac36b95a057c047f0d073a14d543567855a276e3d95bd0100337c4e8f"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta14/SearchUP-arm64-v8a.apk",
+   "size": 22668021,
+   "sha256": "d9896d8b4e616a7bed495a2cae131f09d7e309348fa85d82bf559c042f86620f"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta13/SearchUP-armeabi-v7a.apk",
-   "size": 17915789,
-   "sha256": "1b4e76b1a5e4a43dd538996232276e58514a368d2a614688f2f9d4f129e6ba77"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta14/SearchUP-armeabi-v7a.apk",
+   "size": 17915785,
+   "sha256": "5057dbefbd950ae51163a80ecef74436efd63f10ab409d8a1feece201388d754"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta13/SearchUP-x86_64.apk",
-   "size": 23678603,
-   "sha256": "802c4298a3a8a846d9d865e31b44977e37e9b5492ccffaaef1a833adabd6228e"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta14/SearchUP-x86_64.apk",
+   "size": 23678599,
+   "sha256": "a0244c154aa4849173d23e45924c388e1dfe6dc4ccc1dd0d343263004b10a1f5"
   }
  }
 }
