@@ -1,24 +1,24 @@
 {
- "code": 22,
- "name": "0.12-beta11",
+ "code": 23,
+ "name": "0.12-beta12",
  "minSdk": 31,
  "beta": true,
- "notes": "New Mini Player button: tap the music note while something plays. Music and videos keep playing when you switch tabs. Pull to refresh stays put for as long as you hold it. Menus at the bottom of websites now sit above the buttons.",
+ "notes": "Passwords from your password manager now fill in properly. New Passwords page in Settings, with Google Password Manager. Closing your last private tab takes you back to your main tabs. Closed sites no longer get stuck when you swipe them away. The tab layout menu shows what each layout looks like.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta11/SearchUP-arm64-v8a.apk",
-   "size": 22649877,
-   "sha256": "10f3302404f0d8554fe02abd14d32c5da04b27d16faedac9d2f8a9c7db6719ed"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta12/SearchUP-arm64-v8a.apk",
+   "size": 22666321,
+   "sha256": "ed481ba90f7808c675fa274530c171b802114af39047b9676107f8bb963e0ee4"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta11/SearchUP-armeabi-v7a.apk",
-   "size": 17897641,
-   "sha256": "000d0cc648bedcadebf851378ce0f9f419d668fd381a7bef7e4441caba9246dd"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta12/SearchUP-armeabi-v7a.apk",
+   "size": 17914085,
+   "sha256": "f531ebaac3d7195c7750bd6062ea0871ae22ef1ed3a90f0604a85d72e8d6c0f6"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta11/SearchUP-x86_64.apk",
-   "size": 23660455,
-   "sha256": "2bab74c39738aa426b18538e1011c6fcf9976848896df83c3dd0012ecc6da8ff"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta12/SearchUP-x86_64.apk",
+   "size": 23676899,
+   "sha256": "990d604f76091518d7f613af6dcce3ee459d302b5840509f8b213bf295545878"
   }
  }
 }
