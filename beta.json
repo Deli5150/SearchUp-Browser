@@ -1,24 +1,24 @@
 {
- "code": 16,
- "name": "0.12-beta5",
+ "code": 17,
+ "name": "0.12-beta6",
  "minSdk": 31,
  "beta": true,
- "notes": "With no tabs open, the app now starts with the search box open and ready to type. Turn it off in Settings > Search > Start With Search.",
+ "notes": "In the Grid and List layouts, tabs now stay in the order you opened them. In Grid, new ones are added at the end. Cards and Drawer still bring the tab you open to the front. Private mode no longer offers AI search.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta5/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta6/SearchUP-arm64-v8a.apk",
    "size": 22600365,
-   "sha256": "a168e8ac7f0dace6266dacd2c048385ea441b930f0ba6b2037f44811d2d48d73"
+   "sha256": "50084f0503ee404c5aadb7d227790bf1658ff2ce3f2f221286c57fb3572113d3"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta5/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta6/SearchUP-armeabi-v7a.apk",
    "size": 17848129,
-   "sha256": "214296d57594c2be2fe9b94e1cab87531a7d24c4ad62a9c5533a97bef1c97f56"
+   "sha256": "dde507ab1ff90de8c17f5dc2c1ab33ee6639d3428df15e7ffcbf73f8946c0f01"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta5/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta6/SearchUP-x86_64.apk",
    "size": 23610943,
-   "sha256": "8c76e9d191cc547d0101e16a7bee89993c3a4c3a5908db94f59fa1cb5e208837"
+   "sha256": "2da618536908ca221619c7cb3c89488dd8b9605081e7eb3c24b64cf5353f4a4f"
   }
  }
 }
