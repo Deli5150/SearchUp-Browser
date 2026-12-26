@@ -1,24 +1,24 @@
 {
- "code": 14,
- "name": "0.12-beta3",
+ "code": 15,
+ "name": "0.12-beta4",
  "minSdk": 31,
  "beta": true,
- "notes": "Fixes a crash while searching. New bookmarks: a button next to search, spaces to swipe between, folders and site icons. Google sync now includes bookmarks. The welcome tour comes before Google sign-in, and Install App moved to the menu behind the search button.",
+ "notes": "Fixes the search box glitching when you leave the app and come back. The Grid tab layout now puts each tab in its own rounded frame, and the blue outline around the last tab is gone.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta3/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta4/SearchUP-arm64-v8a.apk",
    "size": 22600365,
-   "sha256": "1cdb64eecc315191f7d2ad3925f5424ffb7406960dc5c6845987468626c344fd"
+   "sha256": "f76d2f1fa5ec04464952908c68e0f3785d02a52c8806d7db66b3f411e34020f9"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta3/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta4/SearchUP-armeabi-v7a.apk",
    "size": 17848129,
-   "sha256": "d9612b4115ca181f9d4ceff9467e86786d146af1d2f594525ac53afd13f7a594"
+   "sha256": "fa1727dc780a9c289a1a01f84bc8227c641712cecf07372b254f3b8835e515c2"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta3/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta4/SearchUP-x86_64.apk",
    "size": 23610943,
-   "sha256": "32b68a147e8d6b086abf2e1cb486d5f47e821df83cca982571711ab5cc2b1813"
+   "sha256": "68633687c83bfc06a4e049b8533e2121767c98fc473485344b36a5fede97f23f"
   }
  }
 }
