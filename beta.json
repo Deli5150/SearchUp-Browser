@@ -1,24 +1,24 @@
 {
- "code": 19,
- "name": "0.12-beta8",
+ "code": 20,
+ "name": "0.12-beta9",
  "minSdk": 31,
  "beta": true,
- "notes": "A new button at the top left of the tab switcher closes all your open tabs, after asking you first. Close All Tabs in the menu now asks too.",
+ "notes": "Play with the logo when no tabs are open: drag it around, or swipe beside it to spin it. Pull down from the top of a page to refresh. Site search shortcuts have a new look and their own keyboard shortcuts, like yt. Editing a pin has a new look and an icon picker. The app no longer opens the search box at launch; turn on Start With Search in Settings to bring it back.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta8/SearchUP-arm64-v8a.apk",
-   "size": 22600365,
-   "sha256": "1d8c3c553edc1fc2840282c1e0ed7b97dcd0b21d82088a513d435f817873051c"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta9/SearchUP-arm64-v8a.apk",
+   "size": 22649517,
+   "sha256": "be7236249e79f6f29411f6fae65c02d2836c1ff6dd1bd4eeec11c6b148409ccc"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta8/SearchUP-armeabi-v7a.apk",
-   "size": 17848129,
-   "sha256": "c7943ab6743fa69451a2aab35b1d64d84b87a8b7992411cc25a0962ceaf528fa"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta9/SearchUP-armeabi-v7a.apk",
+   "size": 17897281,
+   "sha256": "a7d41ad65a128c720b76c2d8e89da403f307504c72a55026dff585e6a9a58497"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta8/SearchUP-x86_64.apk",
-   "size": 23610943,
-   "sha256": "02e233fd940752fc591b5b72dd7e14ce4ff2e604cabd2a55d662f56bd6b622d3"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta9/SearchUP-x86_64.apk",
+   "size": 23660095,
+   "sha256": "f7fa360e014c7045c1a0fabbc1dfcd37c70ee03a9ca2691f34ce38521b0834f2"
   }
  }
 }
