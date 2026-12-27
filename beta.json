@@ -1,24 +1,24 @@
 {
- "code": 28,
- "name": "0.12-beta17",
+ "code": 29,
+ "name": "0.12-beta18",
  "minSdk": 31,
  "beta": true,
- "notes": "Ask about this page: pinch a page to sum it up, then ask it questions, all on your phone. Tablets and foldables get a layout of their own, with your tabs beside the page. Fixed: a crash with Ask AI and other sites that work in the background, sites like IMDb staying blank, sites that ask for a password in a pop-up not opening, and links opening behind a full-screen video.",
+ "notes": "A new menu when you hold a picture: Share, Open Image in New Tab, Save Image, Copy, Show Text to take the words out of it, and Look Up with Google Lens. Fixed: many pictures, GIFs, videos and files that wouldn't download. If one can't be saved, the app now tells you why.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta17/SearchUP-arm64-v8a.apk",
-   "size": 22734469,
-   "sha256": "7d0c27ff6221c26b06c3045551845c683145ffda714022483d7ee39d23768ae1"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta18/SearchUP-arm64-v8a.apk",
+   "size": 23033701,
+   "sha256": "e9075d95fd6e9626b61b3b95a68ec2bb214de1ca5f70b43ed4b8b092deed9bde"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta17/SearchUP-armeabi-v7a.apk",
-   "size": 17982233,
-   "sha256": "77eee67069794d182bd6239f62a7fce2acffdb1ef2ce0e18610a6cc1c16de735"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta18/SearchUP-armeabi-v7a.apk",
+   "size": 18281465,
+   "sha256": "31249e85c010cbf52afd2b2835611bc4efab600ffdb3a941a94226813fa1d8e9"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta17/SearchUP-x86_64.apk",
-   "size": 23745047,
-   "sha256": "a7082262b6d39c5bfb6a3f818072ff0c04886179799409228f66823c801aeafc"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta18/SearchUP-x86_64.apk",
+   "size": 24044279,
+   "sha256": "80aeefa14e7cde00a3a042b490b13a646e58050ad7071763e1b733953ee2b22d"
   }
  }
 }
