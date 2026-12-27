@@ -1,24 +1,24 @@
 {
- "code": 25,
- "name": "0.12-beta14",
+ "code": 26,
+ "name": "0.12-beta15",
  "minSdk": 31,
  "beta": true,
- "notes": "The welcome tour now shows the mini player, right after the smart buttons. The page about playing with the logo has a new, simpler animation that matches the rest of the tour.",
+ "notes": "Opening SearchUP again now starts at your tabs, and no website loads until you tap one. The bars at the bottom of websites stay above the buttons, and move down with them when they shrink to the site's name. Pages show up sooner, and Pinterest no longer freezes. New site searches: Google, Google Images, Wikipedia, Reddit, X, GitHub and Wolfram Alpha, with logos in their real colors. Pinching to zoom out no longer opens the summary.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta14/SearchUP-arm64-v8a.apk",
-   "size": 22668021,
-   "sha256": "d9896d8b4e616a7bed495a2cae131f09d7e309348fa85d82bf559c042f86620f"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta15/SearchUP-arm64-v8a.apk",
+   "size": 22685265,
+   "sha256": "665f79fd884575ecc0a61b74c526adb55be35183e979bb41ebb1c32459ecac4d"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta14/SearchUP-armeabi-v7a.apk",
-   "size": 17915785,
-   "sha256": "5057dbefbd950ae51163a80ecef74436efd63f10ab409d8a1feece201388d754"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta15/SearchUP-armeabi-v7a.apk",
+   "size": 17933029,
+   "sha256": "f7f44355b0d1e29dcdeb4f66992663c6b7410f394693a828614c8bfc61ce0405"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta14/SearchUP-x86_64.apk",
-   "size": 23678599,
-   "sha256": "a0244c154aa4849173d23e45924c388e1dfe6dc4ccc1dd0d343263004b10a1f5"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta15/SearchUP-x86_64.apk",
+   "size": 23695843,
+   "sha256": "5b0c6f356305b3f3cf177e76d64d1312d0fc131fc03ddece1f4f454844850195"
   }
  }
 }
