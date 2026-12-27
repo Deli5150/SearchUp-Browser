@@ -1,24 +1,24 @@
 {
- "code": 26,
- "name": "0.12-beta15",
+ "code": 27,
+ "name": "0.12-beta16",
  "minSdk": 31,
  "beta": true,
- "notes": "Opening SearchUP again now starts at your tabs, and no website loads until you tap one. The bars at the bottom of websites stay above the buttons, and move down with them when they shrink to the site's name. Pages show up sooner, and Pinterest no longer freezes. New site searches: Google, Google Images, Wikipedia, Reddit, X, GitHub and Wolfram Alpha, with logos in their real colors. Pinching to zoom out no longer opens the summary.",
+ "notes": "Two new smart buttons for your other apps. On a Reddit post, open it in Apollo Delta. On a summary, save it to Delta Notes with the page's title, a link and the date (needs Delta Notes 1.0.13 Beta 1). They only show when the app is installed, never in private tabs, and each has a switch in Settings under Smart Buttons.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta15/SearchUP-arm64-v8a.apk",
-   "size": 22685265,
-   "sha256": "665f79fd884575ecc0a61b74c526adb55be35183e979bb41ebb1c32459ecac4d"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta16/SearchUP-arm64-v8a.apk",
+   "size": 22701705,
+   "sha256": "0b25f971405a08d4256adbf6473a76782a66b5339c2dd67518fc221c815878fe"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta15/SearchUP-armeabi-v7a.apk",
-   "size": 17933029,
-   "sha256": "f7f44355b0d1e29dcdeb4f66992663c6b7410f394693a828614c8bfc61ce0405"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta16/SearchUP-armeabi-v7a.apk",
+   "size": 17949469,
+   "sha256": "36ef4547ee32dd66ab4bb77ace46ef5ba8c160ddcc32e1c01d62f404858d7e90"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta15/SearchUP-x86_64.apk",
-   "size": 23695843,
-   "sha256": "5b0c6f356305b3f3cf177e76d64d1312d0fc131fc03ddece1f4f454844850195"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta16/SearchUP-x86_64.apk",
+   "size": 23712283,
+   "sha256": "4baefb86442d8859d4effdec33177f9c4d98de6ed3ae22e1c4a2c601964712c9"
   }
  }
 }
