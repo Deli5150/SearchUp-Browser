@@ -1,24 +1,24 @@
 {
- "code": 29,
- "name": "0.12-beta18",
+ "code": 30,
+ "name": "0.12-beta19",
  "minSdk": 31,
  "beta": true,
- "notes": "A new menu when you hold a picture: Share, Open Image in New Tab, Save Image, Copy, Show Text to take the words out of it, and Look Up with Google Lens. Fixed: many pictures, GIFs, videos and files that wouldn't download. If one can't be saved, the app now tells you why.",
+ "notes": "The space behind the buttons now matches the website's own color, also on sites like Perplexity where it stayed white. The same goes for the strip behind the clock.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta18/SearchUP-arm64-v8a.apk",
-   "size": 23033701,
-   "sha256": "e9075d95fd6e9626b61b3b95a68ec2bb214de1ca5f70b43ed4b8b092deed9bde"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta19/SearchUP-arm64-v8a.apk",
+   "size": 23034253,
+   "sha256": "0da9247a68c6a7e4dd9aa328398757ff184ac9747ca22de7da42fb44a1c77a16"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta18/SearchUP-armeabi-v7a.apk",
-   "size": 18281465,
-   "sha256": "31249e85c010cbf52afd2b2835611bc4efab600ffdb3a941a94226813fa1d8e9"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta19/SearchUP-armeabi-v7a.apk",
+   "size": 18282017,
+   "sha256": "d3a96f57e4cfbe7f8351c0ee1cf6d9483544d994f1754f69ebf0f736cbb695e2"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta18/SearchUP-x86_64.apk",
-   "size": 24044279,
-   "sha256": "80aeefa14e7cde00a3a042b490b13a646e58050ad7071763e1b733953ee2b22d"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta19/SearchUP-x86_64.apk",
+   "size": 24044831,
+   "sha256": "a3ebfb7bac10816f50c80e97340dade88c58f0cee3b9c88fddaadbfb7732bcd7"
   }
  }
 }
