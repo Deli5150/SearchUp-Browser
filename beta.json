@@ -1,24 +1,24 @@
 {
- "code": 30,
- "name": "0.12-beta19",
+ "code": 31,
+ "name": "0.12-beta20",
  "minSdk": 31,
  "beta": true,
- "notes": "The space behind the buttons now matches the website's own color, also on sites like Perplexity where it stayed white. The same goes for the strip behind the clock.",
+ "notes": "Type a website in the search box and it's now the first suggestion, with its logo, ready to open. Right below it you can search for it instead.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta19/SearchUP-arm64-v8a.apk",
-   "size": 23034253,
-   "sha256": "0da9247a68c6a7e4dd9aa328398757ff184ac9747ca22de7da42fb44a1c77a16"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta20/SearchUP-arm64-v8a.apk",
+   "size": 23034249,
+   "sha256": "ad7a0962173fe1ab30d260e010b0ff20e24593330f7ffefbe4fc88bcef27202e"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta19/SearchUP-armeabi-v7a.apk",
-   "size": 18282017,
-   "sha256": "d3a96f57e4cfbe7f8351c0ee1cf6d9483544d994f1754f69ebf0f736cbb695e2"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta20/SearchUP-armeabi-v7a.apk",
+   "size": 18282013,
+   "sha256": "e290f0fb32ec45515b56d8be67752490950adbf760cef0e50484b57201781407"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta19/SearchUP-x86_64.apk",
-   "size": 24044831,
-   "sha256": "a3ebfb7bac10816f50c80e97340dade88c58f0cee3b9c88fddaadbfb7732bcd7"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta20/SearchUP-x86_64.apk",
+   "size": 24044827,
+   "sha256": "95387028850bf841900da42ed35e03de0946d313d080d7aec33a99a0c6b082b2"
   }
  }
 }
