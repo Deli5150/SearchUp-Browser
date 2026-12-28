@@ -1,24 +1,24 @@
 {
- "code": 31,
- "name": "0.12-beta20",
+ "code": 32,
+ "name": "0.12-beta21",
  "minSdk": 31,
  "beta": true,
- "notes": "Type a website in the search box and it's now the first suggestion, with its logo, ready to open. Right below it you can search for it instead.",
+ "notes": "The downloads window now shows a small preview of each file next to its name: the picture, a frame of the video, the album cover, the first page of a PDF or the app's icon.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta20/SearchUP-arm64-v8a.apk",
-   "size": 23034249,
-   "sha256": "ad7a0962173fe1ab30d260e010b0ff20e24593330f7ffefbe4fc88bcef27202e"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta21/SearchUP-arm64-v8a.apk",
+   "size": 23050637,
+   "sha256": "f37a0177ffae0ed0834766b5304c99dfc101bc52321842bc122aef3593b1c0f1"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta20/SearchUP-armeabi-v7a.apk",
-   "size": 18282013,
-   "sha256": "e290f0fb32ec45515b56d8be67752490950adbf760cef0e50484b57201781407"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta21/SearchUP-armeabi-v7a.apk",
+   "size": 18298401,
+   "sha256": "cb39df6daa2af00c6d847e4d70292cf50371d95c3626ec3b3ad858469326b8de"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta20/SearchUP-x86_64.apk",
-   "size": 24044827,
-   "sha256": "95387028850bf841900da42ed35e03de0946d313d080d7aec33a99a0c6b082b2"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta21/SearchUP-x86_64.apk",
+   "size": 24061215,
+   "sha256": "c083f66f9d587ae87b9e1e7f866aaeb3d30ce06b69ff3ae1ef43cb9000807c44"
   }
  }
 }
