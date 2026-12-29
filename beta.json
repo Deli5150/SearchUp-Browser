@@ -1,24 +1,24 @@
 {
- "code": 37,
- "name": "0.12-beta26",
+ "code": 38,
+ "name": "0.12-beta27",
  "minSdk": 31,
  "beta": true,
- "notes": "Offline AI models for summaries, your own AI key, and a new Compact look for the bottom buttons",
+ "notes": "Videos without a cover picture now show their first frame before you play them, instead of a grey box with a play icon.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta26/SearchUP-arm64-v8a.apk",
-   "size": 47662210,
-   "sha256": "edc40ca4acd1d414a31d32f5043c949d0964668ba13c33a4991db2290181b4b0"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta27/SearchUP-arm64-v8a.apk",
+   "size": 47663542,
+   "sha256": "df45d4033d1bad980b00578ceae6d9bb3f16b09b4106d7d0b9837ae4e9703ef3"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta26/SearchUP-armeabi-v7a.apk",
-   "size": 19922987,
-   "sha256": "b80504fa56d96238a456bf4e6055b2e6433e4e0f07630184cbf12d76e807d06a"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta27/SearchUP-armeabi-v7a.apk",
+   "size": 19924319,
+   "sha256": "cbf329a6a8b38956f69579d18936f85f38db581ccd30f1392cf961a0049cf0c6"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta26/SearchUP-x86_64.apk",
-   "size": 55062536,
-   "sha256": "5bc45f2e75fadb10bfea5a2aee633d89b6b9249f3a01cf772ce1b84301942bd8"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta27/SearchUP-x86_64.apk",
+   "size": 55063868,
+   "sha256": "a8f65cc5423bd11fd67eb3752be4b61e9c01e9edfa86a6b13397ed0fab33d5d3"
   }
  }
 }
