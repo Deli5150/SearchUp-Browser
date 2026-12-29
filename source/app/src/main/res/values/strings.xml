@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">SearchUP</string>
+    <string name="widget_search">Search with SearchUP</string>
+    <string name="shortcut_new">New tab</string>
+    <string name="shortcut_private">Private tab</string>
+    <string name="tile_search">Start a Search</string>
+</resources>

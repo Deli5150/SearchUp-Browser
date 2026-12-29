@@ -1,0 +1,20 @@
+! Consent layers from the common consent platforms. Hidden only after the page had a chance to say no.
+###onetrust-consent-sdk
+###CybotCookiebotDialog
+###CybotCookiebotDialogBodyUnderlay
+###didomi-host
+###usercentrics-root
+###qc-cmp2-container
+###truste-consent-track
+###sp_message_container
+###cookie-law-info-bar
+###cmplz-cookiebanner-container
+###cookiescript_injected
+###cookie-banner
+###cookie-consent
+##.cc-window
+##.osano-cm-window
+##.fc-consent-root
+##.cky-consent-container
+##.cookie-banner
+##.cookie-consent

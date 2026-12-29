@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "SearchUP",
+  "description": "Send tabs between Chrome and SearchUP on your phone, straight over your own Wi-Fi.",
+  "version": "1.2",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "SearchUP: send to your phone", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["tabs", "storage", "alarms", "contextMenus", "favicon"],
+  "host_permissions": ["http://*:47615/*"],
+  "commands": { "send": { "suggested_key": { "default": "Alt+Shift+S" }, "description": "Send this tab to your phone" } }
+}

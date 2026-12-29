@@ -1,0 +1,11 @@
+<resources>
+    <color name="window">#0A0A0A</color>
+    <color name="widget_bg">#242427</color>
+    <color name="widget_ink">#98989F</color>
+    <color name="widget_accent">#3D8BFF</color>
+    <style name="Theme.Browser" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:colorAccent">#3D8BFF</item>
+        <item name="android:isLightTheme">false</item>
+    </style>
+</resources>

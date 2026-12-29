@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.9" android:scaleY="0.9" android:translateY="1">
+    <!-- Tabs as a hand of cards, with the search in front. -->
+    <group android:pivotX="54" android:pivotY="82" android:rotation="-24"><path android:pathData="M46.5,33 H61.5 A7,7 0 0 1 68.5,40 V65 A7,7 0 0 1 61.5,72 H46.5 A7,7 0 0 1 39.5,65 V40 A7,7 0 0 1 46.5,33 Z" android:fillColor="#FF7A59" /></group>
+    <group android:pivotX="54" android:pivotY="82" android:rotation="24"><path android:pathData="M46.5,33 H61.5 A7,7 0 0 1 68.5,40 V65 A7,7 0 0 1 61.5,72 H46.5 A7,7 0 0 1 39.5,65 V40 A7,7 0 0 1 46.5,33 Z" android:fillColor="#2F6BFF" /></group>
+    <path android:pathData="M46.5,33 H61.5 A7,7 0 0 1 68.5,40 V65 A7,7 0 0 1 61.5,72 H46.5 A7,7 0 0 1 39.5,65 V40 A7,7 0 0 1 46.5,33 Z" android:fillColor="#FFFFFF" />
+    <path android:fillType="evenOdd" android:pathData="M56.606,57.693 A7.8,7.8 0 1 1 59.293,55.006 L62.344,58.056 A1.9,1.9 0 0 1 59.656,60.744 Z M48.4,51 A4.2,4.2 0 1 0 56.800000000000004,51 A4.2,4.2 0 1 0 48.4,51 Z" android:fillColor="#14213D" />
+    </group>
+</vector>
