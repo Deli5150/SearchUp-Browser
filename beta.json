@@ -1,24 +1,24 @@
 {
- "code": 33,
- "name": "0.12-beta22",
+ "code": 34,
+ "name": "0.12-beta23",
  "minSdk": 31,
  "beta": true,
- "notes": "The undo pop-up can be swiped away, and it moves above the search box when you open search.",
+ "notes": "Hold a tab in the grid or list to drag it to another place.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta22/SearchUP-arm64-v8a.apk",
-   "size": 23067021,
-   "sha256": "ce38c53c75f94aed19a23f98ff07c6c6e57c40e48183b55ab4459cfa49daf9fe"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta23/SearchUP-arm64-v8a.apk",
+   "size": 23083405,
+   "sha256": "06798eb1e1047c2e05c11009595999d38b541ca3277a904034d682173ab5d8c0"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta22/SearchUP-armeabi-v7a.apk",
-   "size": 18314785,
-   "sha256": "ed6a4557e2b1c94d0128a283ffd6bccfdc79d9f898ff932038feb760264519bd"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta23/SearchUP-armeabi-v7a.apk",
+   "size": 18331169,
+   "sha256": "6389b123474fb9e053ab089bec84aac0204e0d8e257c57409d99395d51943152"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta22/SearchUP-x86_64.apk",
-   "size": 24077599,
-   "sha256": "7ac9fc72770241adb2e6a3b755befba553ff10f2be002b79b01cd976b9d07e1a"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta23/SearchUP-x86_64.apk",
+   "size": 24093983,
+   "sha256": "68f2dfb75768f6f83491c8539c52f225cf3500d2cec3f1ede57cf648f57def95"
   }
  }
 }
