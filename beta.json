@@ -1,24 +1,24 @@
 {
- "code": 34,
- "name": "0.12-beta23",
+ "code": 35,
+ "name": "0.12-beta24",
  "minSdk": 31,
  "beta": true,
- "notes": "Hold a tab in the grid or list to drag it to another place.",
+ "notes": "With the phone on its side, only the time and the battery show at the top.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta23/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta24/SearchUP-arm64-v8a.apk",
    "size": 23083405,
-   "sha256": "06798eb1e1047c2e05c11009595999d38b541ca3277a904034d682173ab5d8c0"
+   "sha256": "d4a2d1657e14b61dfae0fad8b8f26bae49aad91632881a446937ddfcf9b51607"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta23/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta24/SearchUP-armeabi-v7a.apk",
    "size": 18331169,
-   "sha256": "6389b123474fb9e053ab089bec84aac0204e0d8e257c57409d99395d51943152"
+   "sha256": "eced9be648cb84442276d6cc34856bc89ba04cc1755cfe72dfa279f1afd27927"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta23/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta24/SearchUP-x86_64.apk",
    "size": 24093983,
-   "sha256": "68f2dfb75768f6f83491c8539c52f225cf3500d2cec3f1ede57cf648f57def95"
+   "sha256": "02449bd22c412ae7b7640c8a36366f82850f5e729165b09179726ca96aefda99"
   }
  }
 }
