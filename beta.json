@@ -1,24 +1,24 @@
 {
- "code": 46,
- "name": "0.12.2-beta5",
+ "code": 47,
+ "name": "0.12.2-beta6",
  "minSdk": 31,
  "beta": true,
- "notes": "Settings and other tall pages no longer close by accident when you scroll. To swipe one away, pull it down slowly from the top until you feel a tick, then let go.",
+ "notes": "Settings and the other full pages are easy to swipe closed again: swipe down about a fifth of the screen from the top of the list, or a little less on the title. Scrolling still won't close them by accident.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta5/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta6/SearchUP-arm64-v8a.apk",
    "size": 47703937,
-   "sha256": "8856c62bb9807fa400f51deee9adffbe4f7922984e4dce028d884f5c5eb6fe20"
+   "sha256": "6dfc5550315b9f7651462eb2b5d63b6a3948f2e381a682f61c28725bfb5f1e8f"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta5/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta6/SearchUP-armeabi-v7a.apk",
    "size": 19964714,
-   "sha256": "9f77f2e95349e2631bcb31dbbd84829d012650d80eb2920f3ef5d35c5d2593cf"
+   "sha256": "947ba52fb3e04b54bdf7f3881182b27c90a99cae9ab242679b6f2d52d5eb52dc"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta5/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta6/SearchUP-x86_64.apk",
    "size": 55104263,
-   "sha256": "4885b3269e09c17ce64060a49f6eed62440adfac9389a7782dbc474faad337be"
+   "sha256": "bb2efe6ce6a30bc9cb28eaf6a01fc07fe52786b9c9defd950b8acae866f997e0"
   }
  }
 }
