@@ -1,24 +1,24 @@
 {
- "code": 45,
- "name": "0.12.2-beta4",
+ "code": 46,
+ "name": "0.12.2-beta5",
  "minSdk": 31,
  "beta": true,
- "notes": "Bottom Buttons in Settings is now a page of its own, with the button style and a switch for shrinking the buttons when a controller is connected.",
+ "notes": "Settings and other tall pages no longer close by accident when you scroll. To swipe one away, pull it down slowly from the top until you feel a tick, then let go.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta4/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta5/SearchUP-arm64-v8a.apk",
    "size": 47703937,
-   "sha256": "4032c861de3d68764f54ee0a005ef83a45e6288ed120c40e7f25edefaace3cb0"
+   "sha256": "8856c62bb9807fa400f51deee9adffbe4f7922984e4dce028d884f5c5eb6fe20"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta4/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta5/SearchUP-armeabi-v7a.apk",
    "size": 19964714,
-   "sha256": "206c07dea4d63dd3e3cb1b3ffefdbcaf15fcc1efdbf461836b81cf504917c48e"
+   "sha256": "9f77f2e95349e2631bcb31dbbd84829d012650d80eb2920f3ef5d35c5d2593cf"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta4/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta5/SearchUP-x86_64.apk",
    "size": 55104263,
-   "sha256": "04618279a346c6a1e6440ee0a4dab179c6bc5d7f204c41252f3b5dc870f21d00"
+   "sha256": "4885b3269e09c17ce64060a49f6eed62440adfac9389a7782dbc474faad337be"
   }
  }
 }
