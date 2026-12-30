@@ -29,6 +29,8 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.*
 import androidx.compose.ui.platform.*
@@ -49,12 +51,63 @@ fun Corner(i: ImageVector, label: String, tint: Color = LocalContentColor.curren
 /** Closes the sheet this is called in, letting it slide away first. */
 val LocalClose = compositionLocalOf<() -> Unit> { {} }
 
+/**
+ * Pulling a tall sheet down to close it. Its lists get swiped up and down all the time, and a swipe that runs on past the top must not take the
+ * sheet along. So a pull on the list only counts when it starts at the top with the list at rest for a moment, and not when it is a hard flick.
+ * Then a fifth of the screen is enough, and a tick says when. On the title there is nothing to mistake it for, so there less will do.
+ */
+private class Tug(val far: Float, val fast: Float, val scope: kotlinx.coroutines.CoroutineScope, val tick: () -> Unit, val close: () -> Unit) : NestedScrollConnection {
+    val shift = mutableFloatStateOf(0f)
+    /** How far the finger has pulled. */
+    private var pull = 0f; private var back: kotlinx.coroutines.Job? = null; private var gone = false
+    /** When the list last moved, and whether the swipe going on may pull. Null until it has tried to. */
+    private var moved = 0L; private var may: Boolean? = null
+    private fun now() = android.os.SystemClock.uptimeMillis()
+    private fun by(dy: Float, enough: Float): Float {
+        if (gone) return 0f; back?.cancel(); val was = pull; pull = (pull + dy).coerceAtLeast(0f)
+        if (was < enough && pull >= enough) tick()
+        shift.floatValue = pull * LAG; return pull - was
+    }
+    private fun end(shut: Boolean) {
+        if (pull == 0f || gone) return
+        if (shut) { gone = true; close(); return }
+        back = scope.launch { Animatable(pull).animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) { pull = value.coerceAtLeast(0f); shift.floatValue = pull * LAG } }
+    }
+    fun title(dy: Float) { by(dy, far * 0.6f) }
+    fun titleEnd(speed: Float) = end(pull >= far * 0.6f && speed > -fast / 4)
+    override fun onPreScroll(available: Offset, source: NestedScrollSource) = if (source == NestedScrollSource.UserInput && pull > 0f && available.y < 0f) Offset(0f, by(available.y, far)) else Offset.Zero
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (consumed.y != 0f) { moved = now(); if (source == NestedScrollSource.UserInput) may = false }
+        if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+        if (may == null) may = now() - moved > 500
+        return if (may == true) Offset(0f, by(available.y, far)) else Offset.Zero
+    }
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        // Someone flicking at the top is still scrolling as far as they know.
+        may = null; if (available.y > fast) moved = now()
+        val held = pull > 0f; end(pull >= far && available.y in -fast / 4..fast); return if (held) available else Velocity.Zero
+    }
+    private companion object { const val LAG = 0.6f }
+}
+
+@Composable
+private fun rememberTug(close: () -> Unit): Tug {
+    val d = LocalDensity.current; val far = LocalWindowInfo.current.containerSize.height * 0.2f; val scope = rememberCoroutineScope(); val feel = LocalHapticFeedback.current; val last by rememberUpdatedState(close)
+    return remember(far, d) { Tug(far, with(d) { 2800.dp.toPx() }, scope, { feel.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }) { last() } }
+}
+/** Everything that isn't a list can be pulled as well. */
+@Composable
+private fun Modifier.tug(t: Tug) = graphicsLayer { translationY = t.shift.floatValue }.nestedScroll(t).handle(t)
+@Composable
+private fun Modifier.handle(t: Tug) = draggable(rememberDraggableState { t.title(it) }, Orientation.Vertical, onDragStopped = { t.titleEnd(it) })
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Sheet(title: String, close: () -> Unit, back: (() -> Unit)? = null, tall: Boolean = false, trail: @Composable () -> Unit = {}, body: @Composable ColumnScope.() -> Unit) {
     val state = rememberModalBottomSheetState(tall); val scope = rememberCoroutineScope()
     val slide = { scope.launch { state.hide() }.invokeOnCompletion { close() }; Unit }
-    ModalBottomSheet(close, sheetState = state, containerColor = MaterialTheme.colorScheme.background, dragHandle = null, shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp)) {
+    val tug = rememberTug(slide)
+    ModalBottomSheet(close, if (tall) Modifier.tug(tug) else Modifier, state, sheetGesturesEnabled = !tall, containerColor = MaterialTheme.colorScheme.background, dragHandle = null, shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp)) {
         SameBars()
         CompositionLocalProvider(LocalClose provides slide) {
             Row(Modifier.fillMaxWidth().padding(12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -79,13 +132,15 @@ fun BigSheet(close: () -> Unit, half: Boolean = false, top: @Composable BoxScope
     val slide = { scope.launch { state.hide() }.invokeOnCompletion { close() }; Unit }
     val d = LocalDensity.current; val gap = WindowInsets.statusBars.getTop(d) + with(d) { 8.dp.roundToPx() }
     val full = LocalWindowInfo.current.containerSize.height - gap
-    ModalBottomSheet(close, sheetState = state, containerColor = MaterialTheme.colorScheme.background, dragHandle = null, shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp), contentWindowInsets = { WindowInsets(0) }) {
+    val tug = rememberTug(slide)
+    ModalBottomSheet(close, if (half) Modifier else Modifier.tug(tug), state, sheetGesturesEnabled = half, containerColor = MaterialTheme.colorScheme.background, dragHandle = null, shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp), contentWindowInsets = { WindowInsets(0) }) {
         SameBars()
         CompositionLocalProvider(LocalClose provides slide) {
             // The keyboard shortens the space on offer; keep the gap at the top then too.
             Box(Modifier.fillMaxWidth().layout { m, k -> val h = minOf(full, k.maxHeight - gap).coerceAtLeast(0); val x = m.measure(k.copy(minHeight = h, maxHeight = h)); layout(x.width, h) { x.place(0, 0) } }) {
                 Box(Modifier.fillMaxSize().fade(top = 76.dp, bottom = 40.dp)) { body() }
-                Box(Modifier.fillMaxWidth().padding(12.dp).height(44.dp), content = top)
+                // The list runs on under the title, and would take its touches.
+                Box((if (half) Modifier else Modifier.handle(tug)).fillMaxWidth().padding(12.dp).height(44.dp), content = top)
                 // Rides up while the sheet is only half open, so the controls never sit below the screen.
                 if (foot != null) Row(Modifier.align(Alignment.BottomCenter).offset { IntOffset(0, -(runCatching { state.requireOffset() }.getOrDefault(0f).toInt() - gap).coerceAtLeast(0)) }.fillMaxWidth().imePadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically, foot)
             }

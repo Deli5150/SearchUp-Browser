@@ -33,6 +33,18 @@ class Page(val tabId: String, val private: Boolean, val view: TouchWebView, val 
     var bar by mutableIntStateOf(0)
     /** The page keeps a bar of its own along the bottom. */
     var foot by mutableStateOf(false)
+    /** A game: most of the page is one canvas, which keeps moving by itself. The app then keeps out of its way. */
+    var game by mutableStateOf(false)
+    private var steady = 0; private var drawnThen = 0; private var lookedAt = 0L
+    /** [canvas]: one fills most of the page now. */
+    fun play(canvas: Boolean) {
+        val t = android.os.SystemClock.uptimeMillis(); val past = t - lookedAt
+        if (!canvas) { game = false; steady = 0 }
+        if (past < 1500) return
+        // A map moves as well, but only when touched.
+        if (canvas && !game) { steady = if (past < 12_000 && (view.drawn - drawnThen) * 1000L / past >= 8 && view.touchedAt < lookedAt) steady + 1 else 0; if (steady >= 2) game = true }
+        drawnThen = view.drawn; lookedAt = t
+    }
     /** How many looks in a row found that bar gone. Some hide for a moment, and the page shouldn't jump for that. */
     var footless = 0
     /** Colour of the page where the floating buttons sit. */
@@ -68,7 +80,7 @@ class Page(val tabId: String, val private: Boolean, val view: TouchWebView, val 
     @Volatile var docHost: String? = null
     /** Host of the page that opened this one as a pop-up, until it has shown something. */
     @Volatile var opener: String? = null
-    var shield = emptyList<androidx.webkit.ScriptHandler>(); @Volatile var shieldFor = ""
+    var shield = emptyList<androidx.webkit.ScriptHandler>(); @Volatile var shieldFor = ""; @Volatile var rearm: Pair<Runnable, String?>? = null
     /** True when the blocking rules changed while this page was out of sight. */
     var stale = false
     /** Addresses of frames and pictures that were stopped, so the gaps they leave can be closed. */
@@ -103,6 +115,10 @@ class TouchWebView(ctx: Context) : WebView(ctx) {
     var onPinch: (Float, Boolean) -> Unit = { _, _ -> }
     var onSwipe: (Int) -> Unit = {}
     var onScroll: (Int, Boolean) -> Unit = { _, _ -> }
+    /** How many pictures it has shown, and when it was last touched. */
+    var drawn = 0; private set
+    var touchedAt = 0L; private set
+    override fun onDraw(c: android.graphics.Canvas) { drawn++; super.onDraw(c) }
     var swipe = false
     /** How far the page is pulled down, 1 being far enough. The flag is true once the finger lifts. */
     var onPull: (Float, Boolean) -> Unit = { _, _ -> }
@@ -204,6 +220,7 @@ class TouchWebView(ctx: Context) : WebView(ctx) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        touchedAt = e.eventTime
         if (e.actionMasked == MotionEvent.ACTION_DOWN) { x0 = e.x; y0 = e.y }
         pull(e)
         if (pinch(e)) return true

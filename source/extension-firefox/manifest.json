@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SearchUP",
   "description": "Send tabs between Firefox and SearchUP on your phone, straight over your own Wi-Fi.",
-  "version": "1.2",
+  "version": "1.3",
   "browser_specific_settings": { "gecko": { "id": "searchup@deli5150.github.io", "strict_min_version": "142.0", "data_collection_permissions": { "required": ["browsingActivity"] } } },
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": { "default_popup": "popup.html", "default_title": "SearchUP: send to your phone", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },

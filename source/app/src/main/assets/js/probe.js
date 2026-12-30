@@ -52,10 +52,11 @@ function () {
   let under = shade(foot ? stack(4, H - 3).find(e => bar(e) !== 'loose') : document.elementFromPoint(W / 2, H - 50));
   // Its colour is kept as well, or it would change every time the bar comes and goes.
   if (gone) under = was.under; else if (foot) window[key] = { bar: new WeakRef(foot), under };
+  const canvas = [...document.querySelectorAll('canvas')].some(c => { const r = c.getBoundingClientRect(); return r.width >= W * 0.7 && r.height >= H * 0.6; });
   const icon = [...document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')].pop();
   return JSON.stringify({
     media: m ? { playing: !m.paused, rate: m.playbackRate, video: m.tagName === 'VIDEO' } : null,
     dirty, article: words > 1200, bg, icon: icon ? icon.href : null, lang: document.documentElement.lang || '',
-    under, foot: !!foot, file: !/html|xml$/.test(document.contentType)
+    under, foot: !!foot, canvas, file: !/html|xml$/.test(document.contentType)
   });
 }

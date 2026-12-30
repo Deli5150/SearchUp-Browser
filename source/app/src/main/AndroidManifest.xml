@@ -98,6 +98,8 @@
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <service android:name=".web.ModelService" android:exported="false" android:process=":model" />
 
+        <!-- Where the graphics driver gets to try what may crash it. -->
+        <service android:name=".web.TrialService" android:exported="false" android:process=":trial" />
         <receiver android:name=".web.InstallAnswer" android:exported="false" />
 
         <!-- The button among the quick settings of the phone. -->

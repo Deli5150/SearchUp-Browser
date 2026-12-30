@@ -41,7 +41,7 @@ private val spots = listOf(
     Spot("Computers", I.Outlined.LaptopMac, "send tabs desktop chrome firefox extension connect pair browser"),
     Spot("Sync & Backup", I.Outlined.Devices, "google account drive sync restore export import move phone"),
     Spot("Appearance", I.Outlined.Contrast, "dark light theme automatic"),
-    Spot("Bottom Buttons", I.Outlined.SpaceBar, "minimal compact bar toolbar address search box layout style look"),
+    Spot("Bottom Buttons", I.Outlined.SpaceBar, "minimal compact bar toolbar address search box layout style look shrink controller gamepad landscape sideways"),
     Spot("Website Settings", I.Outlined.Language, "zoom dark desktop reader every site javascript reset"),
     Spot("Translation", I.Outlined.Translate, "language translate download offer"),
     Spot("Features", I.Outlined.ToggleOn, "mini player shrink buttons scroll swipe back open apps pull down refresh reload peek hold link preview"),
@@ -70,7 +70,7 @@ fun SettingsSheet(b: Browser, unlock: (String, () -> Unit) -> Unit, close: () ->
             Column(Modifier.fillMaxSize().verticalScroll(if (page == null) list else rememberScrollState()).padding(top = 68.dp, bottom = 120.dp).imePadding()) {
                 if (page != null) SettingsPage(b, page, unlock) else if (q.isNotBlank()) {
                     val found = spots.filter { s -> q.trim().lowercase().split(" ").all { it in (s.name + " " + s.words).lowercase() } }
-                    if (found.isEmpty()) Empty("No setting like that", "Try another word.") else Group { for (s in found) if (s.name == "Appearance") Appearance(b) else if (s.name == "Bottom Buttons") Buttons(b) else if (s.name == "Default Browser") DefaultLine(b) else Line(s.name, lead = { Glyph(s.icon) }, trail = { More() }) { open(s.name) } }
+                    if (found.isEmpty()) Empty("No setting like that", "Try another word.") else Group { for (s in found) if (s.name == "Appearance") Appearance(b) else if (s.name == "Default Browser") DefaultLine(b) else Line(s.name, lead = { Glyph(s.icon) }, trail = { More() }) { open(s.name) } }
                 } else {
                     val p = b.prefs
                     @Composable fun Go(n: String, value: String? = null) = Line(n, lead = { Glyph(spot(n).icon) }, value = value, trail = { More() }) { open(n) }
@@ -79,7 +79,7 @@ fun SettingsSheet(b: Browser, unlock: (String, () -> Unit) -> Unit, close: () ->
                     Group { Go("Privacy & Security", if (p.lists.isEmpty() || p.sites.blocking == false) "Blocking Off" else "Blocking On"); Go("Private Browsing"); Go("Passwords") }
                     Group { Go("Tabs"); Go("Bookmarks", "${b.saved.spaces.filter { !it.locked }.sumOf { it.items.flat().size }}"); Go("History"); Go("Downloads") }
                     Group { Go("Computers", b.saved.computers.size.takeIf { it > 0 }?.toString()); Go("Sync & Backup", if (b.sync.on) "On" else null) }
-                    Group { Appearance(b); Buttons(b); Go("Website Settings"); Go("Translation", b.translator.nameOf(b.translateTarget())); Go("Features"); Go("Smart Buttons"); Go("Summarize", if (p.summarize) "On" else "Off") }
+                    Group { Appearance(b); Go("Bottom Buttons", barStyles.firstOrNull { it.first == p.barStyle }?.second); Go("Website Settings"); Go("Translation", b.translator.nameOf(b.translateTarget())); Go("Features"); Go("Smart Buttons"); Go("Summarize", if (p.summarize) "On" else "Off") }
                     Group { Go("Website Data"); Go("Developer Tools", if (p.devTools) "On" else "Off") }
                     Group { Line("Welcome Tour", lead = { Glyph(I.Outlined.Lightbulb) }) { tour = true } }
                     val ctx = LocalContext.current; val version = remember { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty() }
@@ -137,8 +137,6 @@ private fun openAutofill(b: Browser) {
 @Composable
 private fun DefaultBrowser(b: Browser) = Group(note = if (isDefault()) null else "Opens your phone's settings. Tap Browser app there, then SearchUP.") { DefaultLine(b) }
 
-@Composable
-private fun Buttons(b: Browser) = Pick("Bottom Buttons", b.prefs.barStyle, barStyles, spot("Bottom Buttons").icon, { BarStyleGlyph(it) }) { v -> b.setPrefs { it.copy(barStyle = v) } }
 @Composable
 private fun Appearance(b: Browser) { val names = listOf(0 to "Automatic", 1 to "Light", 2 to "Dark"); Pick("Appearance", b.prefs.appearance, names, spot("Appearance").icon) { v -> b.setPrefs { it.copy(appearance = v) } } }
 
@@ -261,6 +259,10 @@ private fun SettingsPage(b: Browser, page: String, unlock: (String, () -> Unit) 
                 Toggle("Swipe to Go Back", "Sideways, anywhere on the page. Android's own edge swipe always works", p.swipeNav) { v -> set { it.copy(swipeNav = v) } }
                 Toggle("Offer to Open Links in Apps", null, p.openApps) { v -> set { it.copy(openApps = v) } }
             }
+        }
+        "Bottom Buttons" -> {
+            Group { for ((k, n) in barStyles) Line(n, lead = { BarStyleGlyph(k) }, trail = { if (k == p.barStyle) Icon(I.Rounded.Check, "In use", Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary) }) { set { it.copy(barStyle = k) } } }
+            Group(note = "With a controller connected and your phone on its side, the buttons shrink to the website's name. Tap the name to bring them back for a few seconds.") { Toggle("Shrink With a Controller", null, p.gaming) { v -> set { it.copy(gaming = v) } } }
         }
         "Smart Buttons" -> {
             SmartPreview(p.buttons.filter { it !in kinButtons || it in b.kin }.toSet())

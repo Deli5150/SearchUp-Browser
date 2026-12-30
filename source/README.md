@@ -51,6 +51,8 @@ Android only accepts an update signed with the same key as the version already i
 
 Settings > Bottom Buttons has two looks. Minimal is a round search button with the others beside it. Compact (`ui/Compact.kt`) is one panel, with the address box on top and the buttons in a row below.
 
+With a controller connected and the phone on its side, the buttons fold into the site's name. Tap it to bring them back; they fold away again after five seconds. Settings > Bottom Buttons turns this off.
+
 ## Summaries
 
 Pinching a page folds it into a summary. It is written by whichever of these is chosen in Settings > Summarize:

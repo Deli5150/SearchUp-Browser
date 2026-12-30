@@ -58,6 +58,9 @@ export async function ask(phone, message, signal) {
   return JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: back.slice(0, 12), additionalData: text.encode('down|' + n) }, key, back.slice(12))));
 }
 
+/** Whether the phone is at [host] with the app open. */
+export const hello = async (host, id, signal) => { try { return (await (await fetch(`http://${host}:${PORT}/hello`, { signal, credentials: 'omit' })).json()).ids.includes(id); } catch { return false; } };
+
 /** Looks for the phone among its old neighbours, for when the router has given it another address. */
 export async function find(phone) {
   const near = phone.host.split('.').slice(0, 3).join('.'), all = Array.from({ length: 254 }, (_, i) => `${near}.${i + 1}`);
@@ -65,7 +68,7 @@ export async function find(phone) {
   const look = async () => {
     while (all.length && !found) {
       const host = all.shift();
-      try { const r = await fetch(`http://${host}:${PORT}/hello`, { signal: AbortSignal.timeout(1500), credentials: 'omit' }); if ((await r.json()).ids.includes(phone.id)) found = host; } catch {}
+      if (await hello(host, phone.id, AbortSignal.timeout(1500))) found = host;
     }
   };
   await Promise.all(Array.from({ length: 40 }, look));

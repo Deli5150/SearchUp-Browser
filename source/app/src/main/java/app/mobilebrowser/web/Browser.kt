@@ -64,7 +64,8 @@ class Browser(val app: Application) {
     val models = OfflineModels(app, scope, { say(it) }) { m -> setPrefs { it.copy(model = m.id) } }
     val summarizer: Summarizer = Summarizer(app, models, OwnModel(app)) { saved.prefs.model }
     val desk = Desk(this)
-    val fragile = Fragile(app)
+    val pads = Pads(app)
+    val fragile = Fragile(app) { scope.launch { say("Fitting this site's 3D to your phone. The first time takes longer.") } }
     val installer = Installer(app)
     private val grabber = Grabber(app) { js("take") }
 
@@ -144,8 +145,8 @@ class Browser(val app: Application) {
         }
         if (multiProfile) runCatching { ProfileStore.getInstance().deleteProfile(PRIVATE) }
         val tabs = saved.tabs
-        fragile.look { at -> tabs.filter { it.seen <= at }.maxByOrNull { it.seen }?.let { hostOf(it.url) } }?.let { (host, level) ->
-            if (level == 1) say("$host closed SearchUP, so its 3D is lighter now") else say("3D is off for $host, as it kept closing SearchUP", "Turn On") { fragile.set(host, 0) }
+        fragile.look { at -> tabs.filter { it.seen <= at }.maxByOrNull { it.seen }?.let { hostOf(it.url) } }?.let { x ->
+            when { x.level == 2 -> say("3D is off for ${x.host}, as it kept closing SearchUP", "Turn On") { fragile.forget(x.host) }; x.part -> say("A 3D effect on ${x.host} closed SearchUP, so it will be shown another way"); else -> say("${x.host} closed SearchUP, so its 3D is lighter now") }
         }
         scope.launch(Dispatchers.IO) {
             blocker.load(prefs)
@@ -154,13 +155,16 @@ class Browser(val app: Application) {
             while (blocker.missing(prefs)) { delay(30_000); if (blocker.refresh(prefs)) blocker.load(prefs) }
         }
         // Some sites fetch through a background worker, which the page's own checks never see.
-        val worker = object : ServiceWorkerClient() { override fun shouldInterceptRequest(r: WebResourceRequest): WebResourceResponse? { val from = hostOf(r.requestHeaders["Referer"] ?: r.requestHeaders["Origin"]); return if (shields(from)) stop(r, from, null) else null } }
+        val worker = object : ServiceWorkerClient() { override fun shouldInterceptRequest(r: WebResourceRequest): WebResourceResponse? { val from = hostOf(r.requestHeaders["Referer"] ?: r.requestHeaders["Origin"]); fragile.hears(r.url, from)?.let { return heard(it) }; return if (shields(from)) stop(r, from, null) else null } }
         ServiceWorkerController.getInstance().setServiceWorkerClient(worker)
         if (multiProfile) runCatching { ProfileStore.getInstance().getOrCreateProfile(PRIVATE).serviceWorkerController.setServiceWorkerClient(worker) }
-        scope.launch { while (true) { delay(2000); if (activity != null) probe() } }
+        // A game needs every moment it can get, and says little about itself anyway.
+        scope.launch { var n = 0; while (true) { delay(2000); if (activity != null && (seen?.game != true || ++n % 4 == 0)) probe() } }
         tidy()
         if (current == null || prefs.alwaysPrivate) currentId = null
     }
+
+    private fun heard(answer: String) = WebResourceResponse("text/plain", "utf-8", 200, "OK", mapOf("Cache-Control" to "no-store"), java.io.ByteArrayInputStream(answer.toByteArray()))
 
     // ---- storage ----
 
@@ -737,20 +741,22 @@ class Browser(val app: Application) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         val host = runCatching { Uri.parse(url).host?.lowercase() }.getOrNull()
         val key = if (host == null || blocker.version == 0 || !shields(hostOf(url)) || p.unblockedOnce) "" else "$host ${blocker.version} ${blocker.filters.mode(url)} ${baseDomain(host) in eased}"
-        val gentle = fragile.script(hostOf(url)); val full = if (gentle == null) key else "$key|$gentle"
+        val gentle = fragile.table(); val full = if (gentle == null) key else "$key|$gentle|${fragile.provenChanges}"
         if (full == p.shieldFor) return
         val shield = synchronized(scripts) { js("shield") }
+        val own = if (key.isEmpty()) null else blocker.script(url, host!!, shield, baseDomain(host) in eased)
         val made = buildList {
-            if (gentle != null) add(synchronized(scripts) { js("gentle") }.replace("= LEVEL", "= $gentle") to "*")
-            if (key.isEmpty()) return@buildList
-            add(blocker.script(url, host!!, shield, baseDomain(host) in eased) to "*")
+            if (gentle != null) add(synchronized(scripts) { js("gentle").replace("// SHADERS", js("shaders")) }.replace("LEVELS", gentle).replace("'SURE'", "'${fragile.proven()}'") to "*")
+            if (own == null) return@buildList
+            add(own to "*")
             // Players inside other pages show the same ads as the site they come from.
             for (h in players) if (h != host) add(blocker.script("https://$h/embed/x", h, shield) to "https://$h")
         }
         val put = Runnable {
-            p.shield.forEach { it.remove() }; p.shieldFor = full
+            p.shield.forEach { it.remove() }; p.shieldFor = full;
             p.shield = made.map { (code, where) -> WebViewCompat.addDocumentStartJavaScript(p.view, code, setOf(where)) }
         }
+        p.rearm = put to own
         if (Looper.myLooper() == Looper.getMainLooper()) return put.run()
         // The page's answer is held back for the moment this takes.
         val done = java.util.concurrent.CountDownLatch(1)
@@ -852,8 +858,9 @@ class Browser(val app: Application) {
             val here = onScreen(p)
             if (!here && p.media == null) continue
             if (p.failure != null || p.url.isEmpty()) continue
-            if (p.blocking && here && p.ready) p.run(js("collapse"), synchronized(p.stopped) { JSONArray(p.stopped.toList()) }.toString())
+            if (p.blocking && here && p.ready && !p.game) p.run(js("collapse"), synchronized(p.stopped) { JSONArray(p.stopped.toList()) }.toString())
             val o = runCatching { JSONObject(p.run(js("probe")) ?: return@runCatching null) }.getOrNull() ?: continue
+            p.play(here && o.optBoolean("canvas"))
             // What was playing when its tab was left keeps its player, also once it has stopped; only the cross takes it away.
             if (!here && p.media?.playing == true) lastMedia = p
             val media = o.optJSONObject("media")?.let { Media(it.optBoolean("playing"), it.optDouble("rate", 1.0).toFloat(), it.optBoolean("video")) }
@@ -923,7 +930,7 @@ class Browser(val app: Application) {
     }
 
     fun forget(host: String) {
-        fragile.set(host, 0)
+        fragile.forget(host)
         val base = baseDomain(host)
         WebStorage.getInstance().run { listOf("https://$host", "https://www.$host", "https://m.$host", "https://$base").forEach { deleteOrigin(it) } }
         val cm = CookieManager.getInstance()
@@ -1323,10 +1330,14 @@ class Browser(val app: Application) {
         }
 
         override fun onPageStarted(v: WebView, url: String, icon: Bitmap?) { p.view.edited = false;
-            val h = hostOf(url)
+            // Its settings go by its address, so that comes first.
+            val h = hostOf(url); p.url = url
             if (h != p.host) { p.host = h; p.unblockedOnce = false; p.icon = null; configure(p) }
-            p.url = url; p.blocked = 0; p.article = false; p.lang = ""; p.translation?.cancel(); p.translated = null; p.collapsed = false; p.view.heldAt = null; p.docHost = hostOf(url); if (adPopup(p, url)) return; p.log.clear()
+            p.blocked = 0; p.article = false; p.lang = ""; p.translation?.cancel(); p.translated = null; p.collapsed = false; p.view.heldAt = null; p.docHost = hostOf(url); if (adPopup(p, url)) return; p.log.clear()
             if (p.failure?.url != url) p.failure = null
+            // A tapped link has its place made before the app hears of it, and what is readied after that never gets there. So once more, for a
+            // reload and the site's next pages. The first one looks after itself: gentle.js knows every site's level, and the ads are seen to here.
+            p.rearm?.let { (put, own) -> p.rearm = null; own?.let { v.evaluateJavascript(it, null) }; val key = p.shieldFor; v.postDelayed({ if (!p.gone && p.shieldFor == key) put.run() }, 400) }
             // Between two pages the web view shows its own colour. Keep that the colour of the page being left.
             if (p.ready && p.bar != 0) v.setBackgroundColor(p.bar)
         }
@@ -1373,6 +1384,7 @@ class Browser(val app: Application) {
             if (r.isForMainFrame) going = r.url.toString()
             if (r.isForMainFrame) { p.docHost = hostOf(r.url.toString()); p.stopped.clear(); blocker.settled(); runCatching { arm(p, r.url.toString()) }; return null }
             val from = p.docHost ?: p.host
+            fragile.hears(r.url, from.takeIf { !p.private })?.let { return heard(it) }
             return if (p.unblockedOnce || !shields(from)) null else stop(r, from, p)
         }
 

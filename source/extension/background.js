@@ -1,4 +1,4 @@
-import { pair, ask, find, BROWSER, FIREFOX } from './link.js';
+import { pair, ask, find, hello, BROWSER, FIREFOX } from './link.js';
 
 // storage.local   phone: {id, key, host, name}   queue: tabs for the phone   got: pages to thank for   done: pages already opened
 // storage.session status: 'on' | 'off' | 'trying'
@@ -28,11 +28,25 @@ async function send(tabs) {
 
 // ---- the line to the phone ----
 
-let running = false, waiting = null, again = false, boot = '', count = 0, met = false;
+let running = false, waiting = null, again = false, seek = false, boot = '', count = 0, met = false;
 /** Starts talking, or, if the phone is being waited on, says there is news. */
-function nudge(look = false) { again = true; if (look) met = false; waiting?.abort(); if (!running) talk(look); }
+function nudge(look = false) { again = true; if (look) { met = false; seek = true; } waiting?.abort(); if (!running) talk(); }
 
-async function talk(look) {
+/** Nobody can tell when the app is opened again, so this knocks until it is, or until there is something else to do. Where nobody listens, a knock is over in a moment. */
+async function back(phone) {
+  const lost = Date.now(); let called = false, stop = () => {};
+  (waiting = new AbortController()).signal.addEventListener('abort', () => { called = true; stop(); });
+  while (!called) {
+    await new Promise(r => { stop = r; setTimeout(r, Date.now() - lost < 1800000 ? 700 : 3000); });
+    if (called) return false;
+    const c = new AbortController(), clock = setTimeout(stop = () => c.abort(), 1500);
+    const there = await hello(phone.host, phone.id, c.signal); clearTimeout(clock);
+    if (there && !called) return true;
+  }
+  return false;
+}
+
+async function talk() {
   running = true; let failed = 0;
   // A question that is waiting for its answer doesn't count as work to the browser, which would put this script to sleep.
   // Chrome counts calls like this one. Firefox counts only events, so there it is a change to the store that comes back as one.
@@ -48,7 +62,7 @@ async function talk(look) {
         const r = await ask(phone, { n: Math.max(Date.now(), count + 1), boot, wait: quiet, got, tabs: tabs.map(({ id, url, title }) => ({ id, url, title })) }, c.signal);
         clearTimeout(clock); count = Math.max(Date.now(), count + 1); boot = r.boot; failed = 0;
         if (r.again) continue;
-        await status('on'); met = true;
+        await status('on'); met = true; seek = false;
         const fresh = [];
         await change(({ queue, got: g, done, phone: p }) => {
           for (const x of r.pages) if (!done.includes(x.id)) fresh.push(x);
@@ -60,10 +74,12 @@ async function talk(look) {
         if (e.said === 'unknown') { await local.remove('phone'); await status('off'); await session.set({ gone: true }); break; }
         if (again) continue; // Interrupted to say something, not a failure.
         met = false; if (++failed < 2) continue;
-        await status(look ? 'trying' : 'off');
-        const at = look ? await find(phone) : null; look = false;
+        const look = seek; seek = false; await status(look ? 'trying' : 'off');
+        // It may have another address by now, or be opened at the old one while that is being looked into.
+        let there = false; const at = look ? await Promise.race([find(phone), back(phone).then(x => { there = x; })]) : null;
+        if (look) waiting.abort();
         if (at) { await change(({ phone: p }) => p && { phone: { ...p, host: at } }); failed = 0; continue; }
-        await status('off'); if (!again) break; failed = 0;
+        if (!there) { await status('off'); if (!again) await back(phone); } failed = 0;
       }
     }
   } finally { clearInterval(awake); running = false; waiting = null; }
@@ -110,8 +126,8 @@ async function wave(ok) { chrome.action.setBadgeBackgroundColor({ color: ok ? '#
 chrome.contextMenus.onClicked.addListener(async (i, tab) => wave(await send([i.menuItemId === 'link' ? { url: i.linkUrl, title: i.selectionText || '' } : tab])));
 chrome.commands.onCommand.addListener(async (c, tab) => { if (c === 'send' && tab) wave(await send([tab])); });
 
-// The phone can't call, so this keeps trying it. A phone with the app closed simply doesn't answer.
+// The phone can't call, so the talk above goes on for as long as there is one. This starts it again should the browser have ended it.
 chrome.alarms.create('try', { periodInMinutes: 0.5 });
-chrome.alarms.onAlarm.addListener(() => { if (!running) talk(false); });
+chrome.alarms.onAlarm.addListener(() => { if (!running) talk(); });
 chrome.runtime.onStartup.addListener(() => nudge(true));
-badge(); if (!running) talk(false);
+badge(); if (!running) talk();

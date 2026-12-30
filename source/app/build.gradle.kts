@@ -13,8 +13,8 @@ android {
         applicationId = "app.mobilebrowser" // Stays as it is: Android would take a new one for a different app, and updates would stop.
         minSdk = 31
         targetSdk = 36
-        versionCode = 41
-        versionName = "0.12.1"
+        versionCode = 48
+        versionName = "0.12.2"
         // A stand-in for Google Drive while testing: -PsyncTest=http://10.0.2.2:8899. Empty in every released build.
         buildConfigField("String", "SYNC_TEST", "\"${providers.gradleProperty("syncTest").getOrElse("")}\"")
     }

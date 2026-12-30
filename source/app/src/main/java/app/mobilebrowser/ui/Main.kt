@@ -102,7 +102,7 @@ fun Root(b: Browser, unlock: (String, () -> Unit) -> Unit) {
                 // Building the panel takes a long frame. The rise waits for it, or it would have skipped its first steps by then.
                 val panelUp by remember(searching) { derivedStateOf { searching || up.value > 0.001f } }
                 LaunchedEffect(searching) { if (searching && up.value == 0f) repeat(2) { withFrameNanos { } }; up.animateTo(if (searching) 1f else 0f, glide(if (searching) 300f else 420f)) }
-                if (panelUp) CompositionLocalProvider(LocalBackdrop provides if (overPage && b.page != null) pageLayer.takeIf { b.fragile.level(hostOf(b.page?.url)) == 0 } else homeLayer, LocalBackdropStart provides if (overPage && tabsBeside(b)) SIDE else 0.dp) { SearchPanel(b, last, searching, overPage, box) { up.value } }
+                if (panelUp) CompositionLocalProvider(LocalBackdrop provides if (overPage && b.page != null) pageLayer.takeIf { !plain(b, b.page) } else homeLayer, LocalBackdropStart provides if (overPage && tabsBeside(b)) SIDE else 0.dp) { SearchPanel(b, last, searching, overPage, box) { up.value } }
                 if (marks) Box(Modifier.fillMaxSize().draggable(rememberDraggableState(::push), Orientation.Horizontal, onDragStopped = { v -> let(v) }).pointerInput(Unit) { detectTapGestures { b.shelf = null } }.semantics { contentDescription = "Close bookmarks"; onClick { b.shelf = null; true } }) {
                     Box(Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).graphicsLayer { alpha = side.value }.size(4.dp, 66.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.55f)))
                 }
@@ -299,6 +299,13 @@ private fun PageScreen(b: Browser, layer: GraphicsLayer, searching: Boolean, mar
     val stale = remember { b.turn }; val turn = b.turn.takeIf { it !== stale }; val moved = remember(turn) { Animatable(if (turn == null) 1f else 0f) }
     LaunchedEffect(turn) { if (turn != null) { moved.animateTo(1f, tween(if (turn.by == 0) 260 else 320, easing = FastOutSlowInEasing)); if (b.turn === turn) b.turn = null } }
     val strip by animateColorAsState(top, tween(220), label = "strip")
+    // With a controller in hand the buttons are only in the way, so they stay folded up unless they are asked for, until the game goes on.
+    val aside = aside(b); val peek = b.pads.peek
+    val spare = peek && panel == Panel.None && !hold.open && !searching && summary == null
+    if (aside) { LaunchedEffect(p, p.collapsed, peek) { if (!peek) p.collapsed = true }; LaunchedEffect(p, spare) { if (spare) { kotlinx.coroutines.delay(5000); b.pads.peek = false } }; DisposableEffect(p) { onDispose { b.pads.peek = false; p.collapsed = false } } }
+    LaunchedEffect(aside, peek, waiting, p) { if (aside && !peek && !waiting) p.view.requestFocus() }
+    val awake = aside && p.game && b.pads.active; DisposableEffect(awake) { view.keepScreenOn = awake; onDispose { view.keepScreenOn = false } }
+    if (android.os.Build.VERSION.SDK_INT >= 35) LaunchedEffect(p, p.game) { p.view.requestedFrameRate = if (p.game) android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH else android.view.View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT }
     // A page with a bar of its own along the bottom ends above the buttons, so that neither covers the other. The bar's colour runs on under them.
     val raised = p.foot && b.floating == null && !typing && p.failure == null && rule.hideBar != true
     val floor by animateColorAsState(if (rule.dark == true && dark) Color(0xFF121212) else Color(p.under), tween(220), label = "floor")
@@ -307,7 +314,7 @@ private fun PageScreen(b: Browser, layer: GraphicsLayer, searching: Boolean, mar
     val player = if (searching || summary != null && keyboard) null else b.player(b.currentId)
     val statusTop = WindowInsets.statusBars.getTop(LocalDensity.current)
     // Where the graphics chip is short of breath already, the page is drawn straight to the screen, and the glass is plain.
-    val plain = b.fragile.level(hostOf(p.url)) > 0; val showing = hostOf(p.url)?.takeIf { !p.private }
+    val plain = plain(b, p); val showing = hostOf(p.url)?.takeIf { !p.private }
     Watched(b, showing)
     CompositionLocalProvider(LocalBackdrop provides layer.takeIf { !plain }, LocalBackdropStart provides if (pushed && beside) SIDE else 0.dp) { Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(Color.Black).padding(start = if (pushed && beside) SIDE else 0.dp)) {
@@ -386,6 +393,14 @@ private fun PageScreen(b: Browser, layer: GraphicsLayer, searching: Boolean, mar
         else -> {}
     }
 }
+
+/** Whether the glass over [p] is plain: where the graphics chip has enough to do without drawing the page twice. */
+@Composable
+private fun plain(b: Browser, p: Page?) = p != null && (p.game || aside(b) || b.fragile.level(hostOf(p.url)) > 0)
+
+/** Whether the buttons make way for a game played with a controller. */
+@Composable
+fun aside(b: Browser) = b.prefs.gaming && b.pads.name != null && b.floating == null && LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
 
 @Composable
 private fun Scrim(on: Boolean, strength: Float, close: () -> Unit) {
@@ -468,8 +483,8 @@ private fun Dock(b: Browser, p: Page, collapsed: Boolean, hidden: Boolean, readi
         }
         AnimatedContent(collapsed, transitionSpec = { (fadeIn(tween(200, 50)) + scaleIn(glide(), 0.72f)) togetherWith (fadeOut(tween(150)) + scaleOut(tween(220), 0.72f)) using SizeTransform(clip = false) }, contentAlignment = Alignment.Center, label = "dock") { small ->
             if (small) {
-                val bubble = LocalInk.current.ink
-                if (!hidden) Row(Modifier.height(30.dp).glass(CircleShape).clickable { p.view.heldAt = null; p.collapsed = false }.drawBehind { if (p.progress < 100) drawRect(bubble.copy(alpha = 0.16f), size = size.copy(width = size.width * p.progress / 100f)) }.semantics { contentDescription = "Show the buttons, ${p.host}" }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                val bubble = LocalInk.current.ink; val makesWay = aside(b)
+                if (!hidden) Row(Modifier.height(30.dp).glass(CircleShape).clickable { p.view.heldAt = null; if (makesWay) b.pads.show(); p.collapsed = false }.drawBehind { if (p.progress < 100) drawRect(bubble.copy(alpha = 0.16f), size = size.copy(width = size.width * p.progress / 100f)) }.semantics { contentDescription = "Show the buttons, ${p.host}" }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(p.host ?: "", style = MaterialTheme.typography.labelMedium, color = LocalInk.current.ink)
                 }
             } else {

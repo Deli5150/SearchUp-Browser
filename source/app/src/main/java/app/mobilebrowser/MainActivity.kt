@@ -100,6 +100,9 @@ class MainActivity : PageWindow() {
 
     override fun onPause() { if (b.floating == null) b.snapshot(); super.onPause() }
 
+    override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean { b.pads.heard(e); return super.dispatchKeyEvent(e) }
+    override fun dispatchGenericMotionEvent(e: android.view.MotionEvent): Boolean { b.pads.heard(e); return super.dispatchGenericMotionEvent(e) }
+
     private val floatButton = object : android.content.BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { b.floatToggle() } }
 
     override fun onPictureInPictureModeChanged(on: Boolean, c: android.content.res.Configuration) {

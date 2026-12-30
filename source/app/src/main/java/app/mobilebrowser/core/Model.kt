@@ -123,6 +123,8 @@ data class Prefs(
     val appearance: Int = 0,
     /** The buttons at the bottom: 0 round ones on their own, 1 together with an address box on one panel. */
     val barStyle: Int = 0,
+    /** With a game controller connected and the phone on its side, the buttons stay folded up. */
+    val gaming: Boolean = true,
     val devTools: Boolean = false,
     /** Look for new versions of the app by itself. */
     val updates: Boolean = true,
