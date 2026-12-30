@@ -204,6 +204,27 @@ fun List<Space>.placed(nodes: List<Node>, space: String, folder: String?): List<
     if (s.id != space) s.copy(items = left) else s.copy(items = if (folder == null || !left.has(folder)) left + nodes else left.replaced(folder) { it.copy(children = it.children + nodes) })
 }
 
+/** Puts [n] in [folder], or at the top level, right below [after] or else first. */
+fun List<Node>.put(n: Node, folder: String?, after: String?): List<Node> {
+    val left = without(n.id); fun at(l: List<Node>) = l.toMutableList().apply { add(l.indexOfFirst { it.id == after } + 1, n) }
+    return if (folder == null) at(left) else if (!left.has(folder)) this else left.replaced(folder) { it.copy(children = at(it.children)) }
+}
+
+/** Where something let go of between the rows of a list with folders ends up. [depth] is how far in that is. */
+data class Landing(val depth: Int, val folder: String?, val after: String?)
+
+/**
+ * [rows] is what the list shows from top to bottom and how far in each of them is, with what is carried ([me]) among them. Below the
+ * last thing in a folder can mean in it as well as after it, which is what [want], the depth it is held at, decides.
+ */
+fun landing(rows: List<Pair<Node, Int>>, me: String, want: Int, open: Collection<String>): Landing {
+    val i = rows.indexOfFirst { it.first.id == me }; val above = rows.take(i.coerceAtLeast(0))
+    val most = above.lastOrNull()?.let { (n, d) -> if (n.url == null && n.id in open) d + 1 else d } ?: 0
+    val depth = want.coerceIn(minOf(rows.getOrNull(i + 1)?.second ?: 0, most), most)
+    val near = above.lastOrNull { it.second <= depth }?.takeIf { it.second == depth }?.first?.id
+    return Landing(depth, if (depth == 0) null else above.last { it.second == depth - 1 }.first.id, near)
+}
+
 /** The space everyone used to start with, as long as nobody has made it their own, is now simply called Bookmarks. */
 fun Saved.renewed(): Saved = spaces.singleOrNull()?.takeIf { it.name == "Home" && it.icon == "home" && it.color == 0xFF2E7D5B && !it.locked }?.let { copy(spaces = listOf(it.copy(name = "Bookmarks", icon = "bookmark", color = 0))) } ?: this
 

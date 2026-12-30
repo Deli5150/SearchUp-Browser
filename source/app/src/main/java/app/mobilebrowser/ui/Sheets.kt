@@ -186,6 +186,7 @@ fun SiteSheet(b: Browser, p: Page, close: () -> Unit, open: (Panel) -> Unit) {
             Group {
                 Toggle("Allow Downloads", null, r.downloads != false, icon = I.Outlined.FileDownload) { v -> set { it.copy(downloads = v) } }
                 Toggle("JavaScript", "Many sites need it", r.js != false, icon = I.Outlined.Code) { v -> set(true) { it.copy(js = v) } }
+                Pick("3D Graphics", b.fragile.level(host), listOf(0 to "Full", 1 to "Lighter", 2 to "Off"), I.Outlined.ViewInAr) { v -> b.fragile.set(host, v); b.reload(of = p) }
                 if (b.prefs.devTools) Line("Custom CSS", lead = { Glyph(I.Outlined.Brush) }, value = if (r.css.isBlank()) "None" else "${r.css.lines().size} lines", trail = { More() }) { open(Panel.Css) }
             }
             if (r.hidden.isNotEmpty()) Group("Hidden Elements") {

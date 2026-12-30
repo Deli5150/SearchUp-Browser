@@ -465,7 +465,7 @@ private val stops = listOf(
             Finger({ 80f }, { 109f }, { hump(it, 0.03f, 0.08f, 0.12f, 0.18f) })
         }
     },
-    Stop("Your Things", "Bookmarks in spaces", "Tap the bookmark button on the tabs screen and everything moves aside for them. Swipe between spaces, or past the last one to make a new one. Folders drop open in place.", 6500) {
+    Stop("Your Things", "Bookmarks in spaces", "Tap the bookmark button on the tabs screen and everything moves aside for them. Swipe between spaces, or past the last one to make a new one. Folders drop open in place, and anything you hold can be dragged to where you want it.", 6500) {
         // They lie under the page, the way they do in the app.
         val kinds = listOf(Triple("Bookmarks", I.Rounded.Bookmark, ink), Triple("Work", I.Rounded.Work, blue), Triple("Travel", I.Rounded.Flight, orange))
         fun out(t: Float) = hump(t, 0.12f, 0.24f, 0.9f, 0.99f)

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.*
 import app.mobilebrowser.core.*
 import app.mobilebrowser.web.*
 import kotlinx.coroutines.*
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.drop
 
 /** How much of the screen the bookmarks take. The rest keeps showing the edge of what was there, as the way back. */
@@ -288,6 +289,7 @@ fun MarksPanel(b: Browser, unlock: (String, () -> Unit) -> Unit, side: () -> Flo
     fun remove(sp: Space, ids: Set<String>, what: String) { val old = sp.items; setSpace(sp.id) { x -> x.copy(items = ids.fold(x.items) { l, i -> l.without(i) }) }; b.say("Deleted $what", "Undo") { setSpace(sp.id) { it.copy(items = old) } } }
     fun visit(sp: Space, n: Node) { b.open(n.url!!, sp.locked || b.prefs.alwaysPrivate) }
 
+    val raised = if (dark) Color(0xFF3A3A3D) else Color.White
     val dim by animateFloatAsState(if (lifted != null) 0.28f else 1f, tween(200), label = "dim")
     BoxWithConstraints(Modifier.fillMaxSize().background(if (dark) Color.Black else c.background)) {
         val part = marksPart(); val left = maxWidth * (1 - part); val width = maxWidth * part; val high = constraints.maxHeight
@@ -299,17 +301,37 @@ fun MarksPanel(b: Browser, unlock: (String, () -> Unit) -> Unit, side: () -> Flo
                     val rows = if (shut(sp)) emptyList() else rows(sp.items, 0)
                     if (shut(sp)) Bare(I.Outlined.Lock, "${sp.name} Is Locked", I.Outlined.LockOpen, "Unlock") { unlock("Unlock ${sp.name}") { free = free + sp.id } }
                     else if (rows.isEmpty()) Bare(I.Outlined.BookmarkBorder, "No Bookmarks Yet", I.Outlined.SaveAlt, "Import", import)
-                    else LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(top = 58.dp).fade(top = 14.dp), contentPadding = PaddingValues(top = 12.dp, bottom = 130.dp)) { items(rows, { it.first.id }) { (n, d) ->
+                    else { val list = rememberLazyListState(); val carry = rememberCarry(list); val step = with(density) { 22.dp.toPx() }; val spots = remember { HashMap<String, Rect>() }
+                    val laid = carry.order?.let { o -> rows.sortedBy { r -> o.indexOf(r.first.id).let { if (it < 0) Int.MAX_VALUE else it } } } ?: rows
+                    // Carried further in or out, it goes into the folder above it or comes out.
+                    fun lands(): Landing? = carry.id?.let { id -> laid.firstOrNull { it.first.id == id }?.let { landing(laid, id, it.second + (carry.aside / step).roundToInt(), open) } }
+                    val deep by remember(laid) { derivedStateOf { lands()?.depth ?: 0 } }; val kept = remember { mutableStateOf<String?>(null) }
+                    fun tap(n: Node) { val some = chosen; when { some != null -> chosen = if (n.id in some) some - n.id else some + n.id; n.url == null -> { if (!open.remove(n.id)) open += n.id }; else -> visit(sp, n) } }
+                    fun hold(n: Node) { if (chosen == null) lifted = Lifted(n, spots[n.id] ?: Rect.Zero) }
+                    fun shift(n: Node, by: Int): Boolean { val f = parentOf(sp.items, n.id); val l = rows.filter { parentOf(sp.items, it.first.id) == f }.map { it.first.id }; val to = l.indexOf(n.id) + by; if (to !in l.indices) return false; setSpace(sp.id) { s -> s.copy(items = s.items.put(n, f, (l - n.id).getOrNull(to - 1))) }; return true }
+                    carry.ids = rows.map { it.first.id }; carry.tap = { id -> rows.firstOrNull { it.first.id == id }?.let { tap(it.first) } }; carry.menu = { id -> rows.firstOrNull { it.first.id == id }?.let { hold(it.first) } }
+                    carry.holds = { id -> rows.any { (n, _) -> n.id == id && n.url == null && (id !in open || n.children.isEmpty()) } }
+                    // An open folder closes while it is carried, as what is in it comes along.
+                    carry.leave = { id -> if (id in open) { val inside = rows.first { it.first.id == id }.first.children.every(); open.remove(id); kept.value = id; carry.ids = carry.ids.filter { it !in inside } } }
+                    carry.land = { id, into ->
+                        val n = rows.firstOrNull { it.first.id == id }?.first; val old = sp.items; val f = rows.firstOrNull { it.first.id == into }?.first; val to = lands()
+                        if (n != null && f != null) { setSpace(sp.id) { s -> s.copy(items = s.items.put(n, f.id, f.children.lastOrNull { it.id != id }?.id)) }; b.say("Moved to ${f.title}", "Undo") { setSpace(sp.id) { it.copy(items = old) } } }
+                        else if (n != null && to != null) setSpace(sp.id) { s -> s.copy(items = s.items.put(n, to.folder, to.after)) }
+                        kept.value?.let { if (it !in open) open += it }; kept.value = null
+                    }
+                    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(top = 58.dp).carries(carry, 0.dp, 12.dp, 130.dp) { _, _ -> false }.fade(top = 14.dp), list, PaddingValues(top = 12.dp, bottom = 130.dp)) { items(laid, { it.first.id }) { (n, d) ->
+                        val mine = carry.id == n.id; val into = carry.over == n.id; val inset by animateDpAsState((12 + (if (mine) deep else d) * 22).dp, glide(500f), label = "inset")
                         // What drops out of a folder shows once the rows below have made room, so they never cross.
-                        val ticked = chosen?.contains(n.id); val spot = remember { arrayOf(Rect.Zero) }
-                        Row(Modifier.animateItem(tween(170, 120), glide(420f), tween(70)).fillMaxWidth().padding(horizontal = 6.dp).onGloballyPositioned { spot[0] = it.boundsInRoot() }.graphicsLayer { alpha = if (lifted?.node?.id == n.id) 0f else 1f }.clip(CircleShape)
-                            .combinedClickable(onLongClick = { if (chosen == null) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); lifted = Lifted(n, spot[0]) } }) { when { ticked != null -> chosen = if (ticked) chosen!! - n.id else chosen!! + n.id; n.url == null -> { if (!open.remove(n.id)) open += n.id }; else -> visit(sp, n) } }
-                            .heightIn(min = 50.dp).padding(start = (12 + d * 22).dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val ticked = chosen?.contains(n.id)
+                        Row((if (mine) Modifier.animateItem(null, null, null) else Modifier.animateItem(tween(170, 120), glide(420f), tween(70))).fillMaxWidth().padding(horizontal = 6.dp).onGloballyPositioned { spots[n.id] = it.boundsInRoot() }.carried(carry, n.id, CircleShape, 0.03f, 0.15f).graphicsLayer { alpha = if (lifted?.node?.id == n.id) 0f else if (mine && carry.over != null) 0.6f else 1f }.clip(CircleShape)
+                            .drawBehind { if (carry.id == n.id) drawRect(raised, alpha = carry.pop.value.coerceIn(0f, 1f)) else if (into) drawRect(c.primary, alpha = 0.22f) }
+                            .clickable { tap(n) }.semantics { onLongClick("Bookmark options") { hold(n); true }; customActions = listOf(CustomAccessibilityAction("Move up") { shift(n, -1) }, CustomAccessibilityAction("Move down") { shift(n, 1) }) }
+                            .heightIn(min = 50.dp).padding(start = inset, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             // A site that was never visited has no logo here yet. For a locked space none is fetched, as that would leave a trace.
                             if (n.url != null && !sp.locked) LaunchedEffect(n.url) { if (logos.add(n.url)) b.launch { Icons.fetch(b.app, n.url) } }
-                            MarkRow(sp, n, n.id in open, ticked)
+                            MarkRow(sp, n, n.id in open || into, ticked)
                         }
-                    } }
+                    } } }
                 }
                 SpaceChips(spaces, now?.id, Modifier.statusBarsPadding().padding(start = 18.dp, end = 12.dp, top = 10.dp), held = { s -> if (shut(s)) unlock("Unlock ${s.name}") { free = free + s.id; make = s } else make = s }) { s -> scope.launch { pager.animateScrollToPage(spaces.indexOf(s), animationSpec = glide(300f)) } }
             }
@@ -356,6 +378,8 @@ fun MarksPanel(b: Browser, unlock: (String, () -> Unit) -> Unit, side: () -> Flo
     peek?.let { u -> Sheet(hostOf(u) ?: "Peek", { peek = null }, tall = true) { Peek(b, u, now?.locked == true || b.prefs.alwaysPrivate); Group { Line("Open", lead = { Glyph(I.AutoMirrored.Outlined.OpenInNew) }) { peek = null; b.open(u, now?.locked == true || b.prefs.alwaysPrivate) } } } }
     if (computers) SendSheet(b, null, false) { computers = false }
 }
+
+private fun List<Node>.every(): Set<String> = flatMap { listOf(it.id) + it.children.every() }.toSet()
 
 /** Reads the bookmarks file of any browser into [space], or into a space of its own. */
 fun take(b: Browser, uri: Uri, space: String?) = b.launch {

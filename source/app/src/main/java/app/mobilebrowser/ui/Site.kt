@@ -35,6 +35,7 @@ import kotlinx.coroutines.*
 @Composable
 fun SiteScreen(b: Browser, s: SiteApp, badge: Bitmap?) = Look {
     val p = s.top ?: return@Look
+    Watched(b, hostOf(p.url))
     val dark = LocalInk.current.dark; val view = LocalView.current; val video = b.fullscreenIn(s.id)
     val waiting = !p.ready && p.failure == null; val nightly = b.saved.rule(p.host).dark == true && dark; val own = s.site.holds(p.url)
     val paper = MaterialTheme.colorScheme.background; val back = if (s.site.background != 0 && !dark) Color(s.site.background) else paper

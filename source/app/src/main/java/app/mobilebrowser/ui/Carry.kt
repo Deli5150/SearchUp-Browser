@@ -28,11 +28,17 @@ class Carry(private val spots: () -> List<Slot>, private val nudge: (Float) -> U
     /** The order while carrying; null as long as nothing has changed place. */
     var order by mutableStateOf<List<String>?>(null); private set
     var ids: List<String> = emptyList(); var drop: (List<String>) -> Unit = {}; var tap: (String) -> Unit = {}; var menu: (String) -> Unit = {}
-    private var moved by mutableStateOf(Offset.Zero); private var from = Rect.Zero; private var away = false; private var job: Job? = null
+    /** For a list with folders: what one can be dropped into, what to do as something leaves its place, and where it goes instead of [drop]. */
+    var holds: (String) -> Boolean = { false }; var leave: (String) -> Unit = {}; var land: ((String, String?) -> Unit)? = null
+    /** The folder it would drop into now. */
+    var over by mutableStateOf<String?>(null); private set
+    /** How far to the side it was taken. */
+    val aside get() = if (away) moved.x else 0f
+    private var moved by mutableStateOf(Offset.Zero); private var from = Rect.Zero; private var away by mutableStateOf(false); private var job: Job? = null
     val pop = Animatable(0f); private val home = Animatable(0f)
 
     private fun up(s: Slot) {
-        job?.cancel(); order = null; id = s.id; from = s.at; moved = Offset.Zero; away = false
+        job?.cancel(); order = null; id = s.id; from = s.at; moved = Offset.Zero; away = false; over = null
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         job = scope.launch { home.snapTo(1f); pop.animateTo(1f, spring(0.5f, 700f)) }
     }
@@ -43,7 +49,13 @@ class Carry(private val spots: () -> List<Slot>, private val nudge: (Float) -> U
 
     private fun settle() {
         val c = from.center + moved; val all = spots(); val near = all.minByOrNull { (it.at.center - c).getDistanceSquared() } ?: return
-        val l = (order ?: ids); val me = id ?: return; if (near.id == me || near.id !in l || me !in l) return
+        val l = (order ?: ids); val me = id ?: return; if (near.id == me || near.id !in l || me !in l) { over = null; return }
+        if (holds(near.id)) {
+            // The middle of a folder is its inside. Only past that does it change places with it.
+            val d = (c.y - near.at.center.y) / near.at.height * if (l.indexOf(me) < l.indexOf(near.id)) 1 else -1
+            if (d < 0.28f) { val f = near.id.takeIf { d > -0.32f }; if (f != null && over != f) haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate); over = f; return }
+        }
+        over = null
         // The list holds on to whatever is at its top, and would scroll along with it.
         stay(); order = (l - me).toMutableList().apply { add(l.indexOf(near.id), me) }
         haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
@@ -69,13 +81,13 @@ class Carry(private val spots: () -> List<Slot>, private val nudge: (Float) -> U
                     val e = awaitPointerEvent(PointerEventPass.Initial); val c = e.changes.firstOrNull { it.id == first.id } ?: break
                     e.changes.forEach { it.consume() }; end = c.uptimeMillis
                     if (!c.pressed) { held = true; break }
-                    y = c.position.y; val d = c.position - first.position; if (!away && d.getDistance() > viewConfiguration.touchSlop) away = true
+                    y = c.position.y; val d = c.position - first.position; if (!away && d.getDistance() > viewConfiguration.touchSlop) { away = true; id?.let(leave) }
                     if (away) { moved = d; settle() }
                 }
             } finally {
                 run.cancel(); val me = id; val l = order
-                if (l != null) drop(l)
-                order = null; down()
+                val go = land; if (go != null) { if (away && me != null) go(me, over) } else if (l != null) drop(l)
+                over = null; order = null; down()
                 // Let go of in its place: a short press is still a tap, a longer one asks what to do with it.
                 if (held && !away && me != null) if (end - began < viewConfiguration.longPressTimeoutMillis) tap(me) else menu(me)
             }

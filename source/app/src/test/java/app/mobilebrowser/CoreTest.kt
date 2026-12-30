@@ -52,6 +52,23 @@ class CoreTest {
         assertEquals("BBC", shortName(null, "BBC - Home", "bbc.co.uk")); assertEquals("Example", shortName(null, "Hello there", "example.com")); assertEquals("Localhost", shortName(null, "", "localhost"))
     }
 
+    @Test fun carrying() {
+        val a = Node("a", "https://a.com"); val b = Node("b", "https://b.com"); val c = Node("c", "https://c.com"); val f = Node("f", children = listOf(b, c)); val z = Node("z", "https://z.com"); val e = Node("e")
+        fun rows(l: List<Node>, open: Set<String>, d: Int = 0): List<Pair<Node, Int>> = l.flatMap { n -> listOf(n to d) + if (n.id in open) rows(n.children, open, d + 1) else emptyList() }
+        fun text(l: List<Node>): String = l.joinToString("") { if (it.url != null) it.title else it.title + "(" + text(it.children) + ")" }
+        /** Takes [n] to be the [to]th row, [aside] steps further in. */
+        fun go(l: List<Node>, n: Node, to: Int, aside: Int = 0, open: Set<String> = setOf(f.id, e.id) - n.id): String {
+            val r = rows(l, open); val me = r.first { it.first.id == n.id }; val at = (r - me).toMutableList().apply { add(to.coerceAtMost(size), me) }
+            val x = landing(at, n.id, me.second + aside, open); return text(l.put(n, x.folder, x.after))
+        }
+        val l = listOf(a, f, z)
+        assertEquals("f(bc)az", go(l, a, 3)); assertEquals("f(bca)z", go(l, a, 3, 1)); assertEquals("f(abc)z", go(l, a, 1)); assertEquals("f(bc)za", go(l, a, 9)); assertEquals("f(bc)za", go(l, a, 9, 5))
+        assertEquals("zaf(bc)", go(l, z, 0)); assertEquals("af(b)cz", go(l, c, 3, -1)); assertEquals("af(cb)z", go(l, c, 2)); assertEquals("caf(b)z", go(l, c, 0)); assertEquals("azf(bc)", go(l, f, 2)); assertEquals("af(bc)z", go(l, a, 0, 4))
+        assertEquals("e(a)", go(listOf(a, e), a, 1, 1)); assertEquals("e()a", go(listOf(a, e), a, 1))
+        val g = Node("g", children = listOf(f, a)); val all = listOf(g, e, z); val dice = java.util.Random(4)
+        repeat(3000) { val open = setOf(g.id, f.id, e.id).filter { dice.nextBoolean() }.toSet(); val r = rows(all, open); val n = r[dice.nextInt(r.size)].first; assertEquals(text(all).toList().sorted(), go(all, n, dice.nextInt(rows(all, open - n.id).size), dice.nextInt(7) - 3, open - n.id).toList().sorted()) }
+    }
+
     @Test fun placing() {
         val a = Node("a", "https://a.com"); val c = Node("c", "https://c.com"); val f = Node("f", children = listOf(c)); val g = Node("g", children = listOf(f))
         val s = listOf(Space("One", "", 0, items = listOf(a, g)), Space("Two", "", 0))

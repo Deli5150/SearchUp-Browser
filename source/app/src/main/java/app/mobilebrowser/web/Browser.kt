@@ -64,6 +64,7 @@ class Browser(val app: Application) {
     val models = OfflineModels(app, scope, { say(it) }) { m -> setPrefs { it.copy(model = m.id) } }
     val summarizer: Summarizer = Summarizer(app, models, OwnModel(app)) { saved.prefs.model }
     val desk = Desk(this)
+    val fragile = Fragile(app)
     val installer = Installer(app)
     private val grabber = Grabber(app) { js("take") }
 
@@ -142,6 +143,10 @@ class Browser(val app: Application) {
             }
         }
         if (multiProfile) runCatching { ProfileStore.getInstance().deleteProfile(PRIVATE) }
+        val tabs = saved.tabs
+        fragile.look { at -> tabs.filter { it.seen <= at }.maxByOrNull { it.seen }?.let { hostOf(it.url) } }?.let { (host, level) ->
+            if (level == 1) say("$host closed SearchUP, so its 3D is lighter now") else say("3D is off for $host, as it kept closing SearchUP", "Turn On") { fragile.set(host, 0) }
+        }
         scope.launch(Dispatchers.IO) {
             blocker.load(prefs)
             if (blocker.refresh(prefs)) blocker.load(prefs)
@@ -279,9 +284,12 @@ class Browser(val app: Application) {
         // The tab opened last is at the front, which is the end of the list. One opened in the background waits right behind it.
         val at = if (background && list.isNotEmpty() && list.last().id == currentId) list.size - 1 else list.size
         if (private) privateTabs.add(at, t) else update { it.copy(tabs = it.tabs.toMutableList().apply { add(at, t) }) }
-        if (background) { ensure(t); say("Opened in the background", "Go") { select(t.id) } } else select(t.id)
+        if (background) { behind(t); say("Opened in the background", "Go") { select(t.id) } } else select(t.id)
         return t
     }
+
+    /** Loads a tab nobody looks at yet. All pages share one process, so there is a limit to how many are kept here as well. */
+    private fun behind(t: Tab) { ensure(t).used = System.currentTimeMillis(); Handler(Looper.getMainLooper()).post { trim() } }
 
     /** Pages sent from private tabs are kept in memory only, and go when private browsing ends. */
     private val privateOutbox = mutableStateListOf<Sent>()
@@ -309,13 +317,20 @@ class Browser(val app: Application) {
         say(if (gone.size == 1) "Sent to your computer" else "Sent ${gone.size} pages to your computer")
     }
     private val received = ArrayDeque<String>()
-    /** Pages from a computer open behind the one on screen. The same one never opens twice, however often it is offered. */
+    /**
+     * Pages from a computer open behind the one on screen. The same one never opens twice, however often it is offered.
+     * Only the newest loads right away. The others do when they are looked at: a whole window full at once can use up the phone's memory.
+     */
     fun receive(from: Computer, pages: List<Sent>) {
         val news = pages.filter { it.id !in received }; if (news.isEmpty()) return
-        val tabs = news.mapNotNull { n -> open(n.url, false, background = true)?.also { t -> if (n.title.isNotBlank()) setTab(t.id) { it.copy(title = n.title) } } }
+        val tabs = news.map { Tab(url = prepare(it.url), title = it.title, made = stamp()) }
+        // In the order they came, at the front, but behind a tab in use that is there already.
+        update { s -> val at = if (s.tabs.isNotEmpty() && s.tabs.last().id == currentId) s.tabs.size - 1 else s.tabs.size; s.copy(tabs = s.tabs.take(at) + tabs + s.tabs.drop(at)) }
+        behind(tabs.last())
+        launch { for (u in tabs.dropLast(1).map { it.url }.distinctBy { hostOf(it) }) Icons.fetch(app, u) }
         // Only now, so that a page that failed to open is taken when the computer offers it again.
         received += news.map { it.id }; while (received.size > 300) received.removeFirst()
-        val t = tabs.lastOrNull() ?: return
+        val t = tabs.last()
         say(if (tabs.size == 1) "From ${from.name}: ${news.last().title.ifBlank { hostOf(t.url) ?: "a page" }.take(40)}" else "${tabs.size} tabs from ${from.name}", "Open") { select(t.id) }
     }
 
@@ -722,15 +737,18 @@ class Browser(val app: Application) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         val host = runCatching { Uri.parse(url).host?.lowercase() }.getOrNull()
         val key = if (host == null || blocker.version == 0 || !shields(hostOf(url)) || p.unblockedOnce) "" else "$host ${blocker.version} ${blocker.filters.mode(url)} ${baseDomain(host) in eased}"
-        if (key == p.shieldFor) return
+        val gentle = fragile.script(hostOf(url)); val full = if (gentle == null) key else "$key|$gentle"
+        if (full == p.shieldFor) return
         val shield = synchronized(scripts) { js("shield") }
-        val made = if (key.isEmpty()) emptyList() else buildList {
+        val made = buildList {
+            if (gentle != null) add(synchronized(scripts) { js("gentle") }.replace("= LEVEL", "= $gentle") to "*")
+            if (key.isEmpty()) return@buildList
             add(blocker.script(url, host!!, shield, baseDomain(host) in eased) to "*")
             // Players inside other pages show the same ads as the site they come from.
             for (h in players) if (h != host) add(blocker.script("https://$h/embed/x", h, shield) to "https://$h")
         }
         val put = Runnable {
-            p.shield.forEach { it.remove() }; p.shieldFor = key
+            p.shield.forEach { it.remove() }; p.shieldFor = full
             p.shield = made.map { (code, where) -> WebViewCompat.addDocumentStartJavaScript(p.view, code, setOf(where)) }
         }
         if (Looper.myLooper() == Looper.getMainLooper()) return put.run()
@@ -905,6 +923,7 @@ class Browser(val app: Application) {
     }
 
     fun forget(host: String) {
+        fragile.set(host, 0)
         val base = baseDomain(host)
         WebStorage.getInstance().run { listOf("https://$host", "https://www.$host", "https://m.$host", "https://$base").forEach { deleteOrigin(it) } }
         val cm = CookieManager.getInstance()
@@ -1397,6 +1416,7 @@ class Browser(val app: Application) {
                 val t = all.firstOrNull { it.id == p.tabId } ?: return true
                 // Behind other apps it is Android tidying up, which says nothing about the page.
                 if (activity?.isShowing() != true) { ensure(t); return true }
+                if (!p.private) hostOf(p.url)?.let(fragile::strain)
                 val again = now() - (lost.put(p.tabId, now()) ?: 0) < 20_000
                 if (!again) { ensure(t); say("The page ran out of memory and was reloaded") }
                 else ensure(t.copy(url = "")).let { n -> n.url = p.url; n.host = p.host; n.failure = Failure(p.url, "This page keeps running out of memory", "It may be too heavy for this phone right now. Closing other apps can help.") }

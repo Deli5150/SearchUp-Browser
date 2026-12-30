@@ -102,7 +102,7 @@ fun Root(b: Browser, unlock: (String, () -> Unit) -> Unit) {
                 // Building the panel takes a long frame. The rise waits for it, or it would have skipped its first steps by then.
                 val panelUp by remember(searching) { derivedStateOf { searching || up.value > 0.001f } }
                 LaunchedEffect(searching) { if (searching && up.value == 0f) repeat(2) { withFrameNanos { } }; up.animateTo(if (searching) 1f else 0f, glide(if (searching) 300f else 420f)) }
-                if (panelUp) CompositionLocalProvider(LocalBackdrop provides if (overPage && b.page != null) pageLayer else homeLayer, LocalBackdropStart provides if (overPage && tabsBeside(b)) SIDE else 0.dp) { SearchPanel(b, last, searching, overPage, box) { up.value } }
+                if (panelUp) CompositionLocalProvider(LocalBackdrop provides if (overPage && b.page != null) pageLayer.takeIf { b.fragile.level(hostOf(b.page?.url)) == 0 } else homeLayer, LocalBackdropStart provides if (overPage && tabsBeside(b)) SIDE else 0.dp) { SearchPanel(b, last, searching, overPage, box) { up.value } }
                 if (marks) Box(Modifier.fillMaxSize().draggable(rememberDraggableState(::push), Orientation.Horizontal, onDragStopped = { v -> let(v) }).pointerInput(Unit) { detectTapGestures { b.shelf = null } }.semantics { contentDescription = "Close bookmarks"; onClick { b.shelf = null; true } }) {
                     Box(Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).graphicsLayer { alpha = side.value }.size(4.dp, 66.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.55f)))
                 }
@@ -306,11 +306,14 @@ private fun PageScreen(b: Browser, layer: GraphicsLayer, searching: Boolean, mar
     val stand = animateDpAsState(if (p.collapsed && !reading) 42.dp else 60.dp + taller(b), glide(), label = "stand")
     val player = if (searching || summary != null && keyboard) null else b.player(b.currentId)
     val statusTop = WindowInsets.statusBars.getTop(LocalDensity.current)
-    CompositionLocalProvider(LocalBackdrop provides layer, LocalBackdropStart provides if (pushed && beside) SIDE else 0.dp) { Box(Modifier.fillMaxSize()) {
+    // Where the graphics chip is short of breath already, the page is drawn straight to the screen, and the glass is plain.
+    val plain = b.fragile.level(hostOf(p.url)) > 0; val showing = hostOf(p.url)?.takeIf { !p.private }
+    Watched(b, showing)
+    CompositionLocalProvider(LocalBackdrop provides layer.takeIf { !plain }, LocalBackdropStart provides if (pushed && beside) SIDE else 0.dp) { Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(Color.Black).padding(start = if (pushed && beside) SIDE else 0.dp)) {
             // The player already stands clear of the edge of the phone, so what floats above it needn't.
             Box(Modifier.weight(1f).fillMaxWidth().then(if (player != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
-                Box(Modifier.fillMaxSize().backdrop(layer).background(Color.Black)) {
+                Box(Modifier.fillMaxSize().then(if (plain) Modifier else Modifier.backdrop(layer)).background(Color.Black)) {
                     val round = if (player != null) 30.dp else 0.dp
                     Box(Modifier.fillMaxSize().graphicsLayer {
                         val s = 1f - 0.065f * away; scaleX = s; scaleY = s; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f); translationY = statusTop * 1.05f * away
@@ -643,3 +646,7 @@ fun FailureView(b: Browser, p: Page, f: Failure) = Look(p.private) {
     }
 }
 
+
+/** Notes [host] as what is on screen for as long as this screen is in front. */
+@Composable
+fun Watched(b: Browser, host: String?) = androidx.lifecycle.compose.LifecycleResumeEffect(host) { b.fragile.show(host); onPauseOrDispose { b.fragile.show(null) } }

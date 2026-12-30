@@ -91,6 +91,7 @@ fun SettingsSheet(b: Browser, unlock: (String, () -> Unit) -> Unit, close: () ->
                         Toggle("Check Automatically", null, p.updates) { v -> b.setPrefs { it.copy(updates = v) }; if (v) u.check() }
                         Toggle("Beta Updates", "Try new features early. They may have rough edges.", p.beta) { v -> said = null; b.setPrefs { it.copy(beta = v) }; u.rejoin { ok -> said = if (!ok) "No Connection" else if (u.release == null) "Up to Date" else null } }
                     }
+                    b.fragile.report?.let { r -> Group(note = "What Android noted the last time SearchUP closed by itself. It isn't sent to anyone.") { Line("Copy Crash Report", lead = { Glyph(I.Outlined.BugReport) }) { b.copy("Crash report", r) } } }
                     Text("SearchUP $version", Modifier.align(Alignment.CenterHorizontally).padding(20.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -142,7 +143,7 @@ private fun Buttons(b: Browser) = Pick("Bottom Buttons", b.prefs.barStyle, barSt
 private fun Appearance(b: Browser) { val names = listOf(0 to "Automatic", 1 to "Light", 2 to "Dark"); Pick("Appearance", b.prefs.appearance, names, spot("Appearance").icon) { v -> b.setPrefs { it.copy(appearance = v) } } }
 
 @Composable
-private fun <T> Pick(title: String, now: T, options: List<Pair<T, String>>, icon: ImageVector? = null, lead: (@Composable (T) -> Unit)? = null, pick: (T) -> Unit) {
+fun <T> Pick(title: String, now: T, options: List<Pair<T, String>>, icon: ImageVector? = null, lead: (@Composable (T) -> Unit)? = null, pick: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Line(title, lead = icon?.let { { Glyph(it) } }, value = options.firstOrNull { it.first == now }?.second, trail = { UpDown(); if (options.size <= 10) Options(open, { open = false }, options, now, lead, pick) }) { open = true }
     if (open && options.size > 10) Sheet(title, { open = false }, tall = true) { Column(Modifier.verticalScroll(rememberScrollState())) { Group { for ((k, n) in options) Line(n, trail = { if (k == now) Glyph(I.Rounded.Check) }) { pick(k); open = false } } } }
