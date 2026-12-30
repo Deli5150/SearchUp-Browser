@@ -1,24 +1,24 @@
 {
- "code": 44,
- "name": "0.12.2-beta3",
+ "code": 45,
+ "name": "0.12.2-beta4",
  "minSdk": 31,
  "beta": true,
- "notes": "Gaming mode: with a controller connected and the phone held sideways, the bottom buttons fold into the site's name. Tap it to bring them back. Turn it off in Settings > Gaming Mode.\n\nGames and other 3D sites now get their lighter mode however you open them, also from a link or after a reload, and SearchUP does less in the background while you play.",
+ "notes": "Bottom Buttons in Settings is now a page of its own, with the button style and a switch for shrinking the buttons when a controller is connected.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta3/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta4/SearchUP-arm64-v8a.apk",
    "size": 47703937,
-   "sha256": "c7e5716020661d1eb3387f5f2c25cdfe33e1359a00f86333059ac5612fd58cc6"
+   "sha256": "4032c861de3d68764f54ee0a005ef83a45e6288ed120c40e7f25edefaace3cb0"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta3/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta4/SearchUP-armeabi-v7a.apk",
    "size": 19964714,
-   "sha256": "621d95ec58f50478954e9e3283201c20221b7787ee077ca03fc0ee5ea059aca7"
+   "sha256": "206c07dea4d63dd3e3cb1b3ffefdbcaf15fcc1efdbf461836b81cf504917c48e"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta3/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta4/SearchUP-x86_64.apk",
    "size": 55104263,
-   "sha256": "a5de3a766ece4b135dddac662fa0db6777e3692becc5d1a261c5f58d2965effa"
+   "sha256": "04618279a346c6a1e6440ee0a4dab179c6bc5d7f204c41252f3b5dc870f21d00"
   }
  }
 }
