@@ -1,24 +1,24 @@
 {
- "code": 42,
- "name": "0.12.2-beta1",
+ "code": 43,
+ "name": "0.12.2-beta2",
  "minSdk": 31,
  "beta": true,
- "notes": "- Fixes 3D games such as Inkwave closing the app on phones whose graphics driver can't prepare many 3D effects at once. They are now prepared one at a time.\n- If a single effect still closes the app, only that one is made simpler the next time.\n- Crash reports say which effect it was.",
+ "notes": "- On sites where 3D graphics closed the app, such as Inkwave, each 3D effect is now tried in a separate process first. If the phone's graphics driver can't handle one, SearchUP finds another way to draw it. The first visit takes longer.\n- Crash reports say how many effects had to be drawn another way.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta1/SearchUP-arm64-v8a.apk",
-   "size": 47683687,
-   "sha256": "ff478b9881c281298a4a5eeec4914aa1c4f3fd438a8a0eecca3888a827e7e544"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta2/SearchUP-arm64-v8a.apk",
+   "size": 47703013,
+   "sha256": "5211d27adc6b7fd3e6fca85ae99f47f343ba846c4ec2d47d0b8ad5eeffb0ca2d"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta1/SearchUP-armeabi-v7a.apk",
-   "size": 19944464,
-   "sha256": "48436d30dd36b29b828394ddb14aa2fb7804fca3374bf04adffecb9c09472692"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta2/SearchUP-armeabi-v7a.apk",
+   "size": 19963790,
+   "sha256": "3f7b71bfc7928e339356786714d936f90e40427634329175cc253ce38deaf5a5"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta1/SearchUP-x86_64.apk",
-   "size": 55084013,
-   "sha256": "612b31c35bb2fb5a06ca2d5f9a5db4fa55dad00efcfe3731f5e2dfcebec117d9"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta2/SearchUP-x86_64.apk",
+   "size": 55103339,
+   "sha256": "a5f2c7d57c1cf5a4b6e2d4194df885406b5c6f16d762d73160a6e117b6d82692"
   }
  }
 }
