@@ -1,24 +1,24 @@
 {
- "code": 43,
- "name": "0.12.2-beta2",
+ "code": 44,
+ "name": "0.12.2-beta3",
  "minSdk": 31,
  "beta": true,
- "notes": "- On sites where 3D graphics closed the app, such as Inkwave, each 3D effect is now tried in a separate process first. If the phone's graphics driver can't handle one, SearchUP finds another way to draw it. The first visit takes longer.\n- Crash reports say how many effects had to be drawn another way.",
+ "notes": "Gaming mode: with a controller connected and the phone held sideways, the bottom buttons fold into the site's name. Tap it to bring them back. Turn it off in Settings > Gaming Mode.\n\nGames and other 3D sites now get their lighter mode however you open them, also from a link or after a reload, and SearchUP does less in the background while you play.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta2/SearchUP-arm64-v8a.apk",
-   "size": 47703013,
-   "sha256": "5211d27adc6b7fd3e6fca85ae99f47f343ba846c4ec2d47d0b8ad5eeffb0ca2d"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta3/SearchUP-arm64-v8a.apk",
+   "size": 47703937,
+   "sha256": "c7e5716020661d1eb3387f5f2c25cdfe33e1359a00f86333059ac5612fd58cc6"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta2/SearchUP-armeabi-v7a.apk",
-   "size": 19963790,
-   "sha256": "3f7b71bfc7928e339356786714d936f90e40427634329175cc253ce38deaf5a5"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta3/SearchUP-armeabi-v7a.apk",
+   "size": 19964714,
+   "sha256": "621d95ec58f50478954e9e3283201c20221b7787ee077ca03fc0ee5ea059aca7"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta2/SearchUP-x86_64.apk",
-   "size": 55103339,
-   "sha256": "a5f2c7d57c1cf5a4b6e2d4194df885406b5c6f16d762d73160a6e117b6d82692"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta3/SearchUP-x86_64.apk",
+   "size": 55104263,
+   "sha256": "a5de3a766ece4b135dddac662fa0db6777e3692becc5d1a261c5f58d2965effa"
   }
  }
 }
