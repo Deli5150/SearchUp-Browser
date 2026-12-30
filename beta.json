@@ -1,24 +1,24 @@
 {
- "code": 39,
- "name": "0.12-beta28",
+ "code": 42,
+ "name": "0.12.2-beta1",
  "minSdk": 31,
  "beta": true,
- "notes": "Fixed a crash when some links open in a new tab, such as Get API keys on Claude. Sign-ins are now saved right away, so they aren't lost if the app closes suddenly.",
+ "notes": "- Fixes 3D games such as Inkwave closing the app on phones whose graphics driver can't prepare many 3D effects at once. They are now prepared one at a time.\n- If a single effect still closes the app, only that one is made simpler the next time.\n- Crash reports say which effect it was.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta28/SearchUP-arm64-v8a.apk",
-   "size": 47663542,
-   "sha256": "421e1aa96d73683c99f5029252281833f68db4ea7ca44b235392af76c6b4af89"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta1/SearchUP-arm64-v8a.apk",
+   "size": 47683687,
+   "sha256": "ff478b9881c281298a4a5eeec4914aa1c4f3fd438a8a0eecca3888a827e7e544"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta28/SearchUP-armeabi-v7a.apk",
-   "size": 19924319,
-   "sha256": "50bcdca2552c7130280de33c7457f5f6ee16659e579035a58c8ceee934f9cfb8"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta1/SearchUP-armeabi-v7a.apk",
+   "size": 19944464,
+   "sha256": "48436d30dd36b29b828394ddb14aa2fb7804fca3374bf04adffecb9c09472692"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12-beta28/SearchUP-x86_64.apk",
-   "size": 55063868,
-   "sha256": "f9abf61ed8a688116e8815cb14ffd285749db904b051b94032b2e2964f5231c4"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta1/SearchUP-x86_64.apk",
+   "size": 55084013,
+   "sha256": "612b31c35bb2fb5a06ca2d5f9a5db4fa55dad00efcfe3731f5e2dfcebec117d9"
   }
  }
 }
