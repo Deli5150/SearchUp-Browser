@@ -1,24 +1,24 @@
 {
- "code": 47,
- "name": "0.12.2-beta6",
+ "code": 49,
+ "name": "0.12.3-beta1",
  "minSdk": 31,
  "beta": true,
- "notes": "Settings and the other full pages are easy to swipe closed again: swipe down about a fifth of the screen from the top of the list, or a little less on the title. Scrolling still won't close them by accident.",
+ "notes": "- Google sign-in: SearchUP can now find the Play Store on devices where it was hidden from the app, which could make it say that Google Play Services was missing.\n- If Google Play is what's stopping sign-in, SearchUP says exactly why, with a button to turn it on or update it where that helps.\n- Sign-in no longer gets stuck on \"Signing in\u2026\".",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta6/SearchUP-arm64-v8a.apk",
-   "size": 47703937,
-   "sha256": "6dfc5550315b9f7651462eb2b5d63b6a3948f2e381a682f61c28725bfb5f1e8f"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.3-beta1/SearchUP-arm64-v8a.apk",
+   "size": 47720353,
+   "sha256": "ff8cbc21f0e29727ca697516db8755fa6b349496ea9b0ba2b008151f02fa6d49"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta6/SearchUP-armeabi-v7a.apk",
-   "size": 19964714,
-   "sha256": "947ba52fb3e04b54bdf7f3881182b27c90a99cae9ab242679b6f2d52d5eb52dc"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.3-beta1/SearchUP-armeabi-v7a.apk",
+   "size": 19981130,
+   "sha256": "95bb9d068e825f7127fd09a9233c68f9b75714473a10af4cdd84e721348ad47f"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.2-beta6/SearchUP-x86_64.apk",
-   "size": 55104263,
-   "sha256": "bb2efe6ce6a30bc9cb28eaf6a01fc07fe52786b9c9defd950b8acae866f997e0"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.12.3-beta1/SearchUP-x86_64.apk",
+   "size": 55120679,
+   "sha256": "f99e9e12c897b39e3f8d309d6365e0b780f14fdf3df4b99e45b2d30b814f0ce8"
   }
  }
 }
