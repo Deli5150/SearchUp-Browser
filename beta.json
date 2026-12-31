@@ -1,24 +1,24 @@
 {
- "code": 51,
- "name": "0.13-beta1",
+ "code": 52,
+ "name": "0.13-beta2",
  "minSdk": 31,
  "beta": true,
- "notes": "Browse with a game controller:\n- The right stick moves a mouse pointer and the left stick scrolls. R2 or A clicks, L2 right-clicks, B goes back, X opens the search box, Y opens bookmarks, L1 and R1 switch tabs, and the D-pad controls media.\n- A tag on the right edge switches the controller between Browse and Gamepad (XInput). Switch to Gamepad before you play a web game.\n- Settings > Controller changes what every stick and button does, and how fast the pointer and scrolling are.",
+ "notes": "Hold Start + Select for about a second to switch the controller between Browse and Gamepad without touching the screen. You can turn this off in Settings > Controller. Games are also told the sticks were let go when you switch, so nothing keeps moving.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta1/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta2/SearchUP-arm64-v8a.apk",
    "size": 47753121,
-   "sha256": "36f6c7abfd150a38c2a60cfc4f932d9fca6975b3364b331aaa1259196f1886e0"
+   "sha256": "fd662efeddad261f30cd8426244d3f61d42df745a66ad706b77aaf956177adf1"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta1/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta2/SearchUP-armeabi-v7a.apk",
    "size": 20013898,
-   "sha256": "fc7793771fa92a9df51e9ad1a7fe914f23909302970180980372abc3af77db4f"
+   "sha256": "d2b4120d5e2b234f4cd915f33055ade9684df18d8adb94e993f0c5f1e87f88dc"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta1/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta2/SearchUP-x86_64.apk",
    "size": 55153447,
-   "sha256": "878fe14943878e5cffe121e84ee351f88c58c92233e8d84606b3af5741e3daaf"
+   "sha256": "06ba396ca4a469dfbb9e41b1b0d204e1c05ace9dcb3d593c4d1b050e99e33c11"
   }
  }
 }
