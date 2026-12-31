@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import app.mobilebrowser.BuildConfig
 import app.mobilebrowser.core.*
 import com.google.android.gms.auth.api.identity.*
+import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.*
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.*
@@ -36,11 +37,17 @@ class Sync(private val app: Application, private val scope: CoroutineScope, priv
     /** Google wants to be asked again, which only a tap can do. */
     var lapsed by mutableStateOf(false); private set
 
+    /** What a tap can do about Google Play itself: the button's words, and Android's or the store's page for it. */
+    var remedy by mutableStateOf<Pair<String, PendingIntent>?>(null); private set
+    private var mending = false
+
     private val one = Mutex()
     private var job: Job? = null
     private var tried = 0L
 
     private class Lapsed : Exception()
+    /** Google Play can't be used here, for one of ConnectionResult's reasons. */
+    private class NoPlay(val code: Int) : Exception()
 
     /** Turned on by hand, or signed in again. */
     fun connect() { if (!busy) scope.launch { work { val t = token(true); if (t != null) { exchange(t); on = true; notes.edit().putBoolean("on", true).apply() } } } }
@@ -48,7 +55,13 @@ class Sync(private val app: Application, private val scope: CoroutineScope, priv
     fun now() { if (on && lapsed) connect() else if (on && !busy) { job?.cancel(); scope.launch { work { exchange(token(false)!!) } } } }
 
     /** The app came to the front. */
-    fun appear() { if (on && !lapsed && !busy && System.currentTimeMillis() - tried !in 0 until 60_000) now() }
+    fun appear() {
+        // Back from the page that sets Google Play right.
+        if (mending) { mending = false; return connect() }
+        if (on && !lapsed && !busy && System.currentTimeMillis() - tried !in 0 until 60_000) now()
+    }
+
+    fun mend() { val r = remedy ?: return; mending = true; askGoogle?.invoke(r.second) { } }
 
     /** Something shared changed; a few changes in a row go together. */
     fun changed() { if (!on || lapsed) return; job?.cancel(); job = scope.launch { delay(3000); while (busy) delay(200); scope.launch { work { exchange(token(false)!!) } } } }
@@ -59,8 +72,16 @@ class Sync(private val app: Application, private val scope: CoroutineScope, priv
     fun erase(done: () -> Unit) { if (!busy) { job?.cancel(); scope.launch { work { val t = token(false)!!; again(t) { it.delete() }; leave(); done() } } } }
 
     private suspend fun work(f: suspend () -> Unit) = one.withLock {
-        busy = true; trouble = null; tried = System.currentTimeMillis()
-        try { f(); lapsed = false } catch (e: CancellationException) { throw e } catch (e: Exception) { if (e is Lapsed || e is Refused && e.code == 401) lapsed = true; trouble = why(e) } finally { busy = false }
+        busy = true; trouble = null; remedy = null; tried = System.currentTimeMillis()
+        try { f(); lapsed = false } catch (e: CancellationException) { throw e } catch (e: Exception) { if (e is Lapsed || e is Refused && e.code == 401) lapsed = true; trouble = why(e); remedy = cure(e) } finally { busy = false }
+    }
+
+    /** The reason behind an unspecific "not connected". */
+    private fun code(e: Exception) = when { e is NoPlay -> e.code; e is ApiException && e.statusCode == CommonStatusCodes.API_NOT_CONNECTED -> e.status.connectionResult?.errorCode ?: e.statusCode; else -> null }
+    private fun version(p: String) = runCatching { app.packageManager.getPackageInfo(p, 0).versionName.orEmpty() }.getOrNull()
+    private fun cure(e: Exception): Pair<String, PendingIntent>? {
+        val c = code(e) ?: return null; val say = playRemedy(c, version(GMS)) ?: return null
+        return GoogleApiAvailability.getInstance().getErrorResolutionPendingIntent(app, c, 0)?.let { say to it }
     }
 
     private fun why(e: Exception) = when {
@@ -69,7 +90,7 @@ class Sync(private val app: Application, private val scope: CoroutineScope, priv
         e is ApiException && e.statusCode == CommonStatusCodes.CANCELED -> null
         // The app has to be registered with Google first; see the README.
         e is ApiException && (e.statusCode == CommonStatusCodes.DEVELOPER_ERROR || "registered" in e.message.orEmpty().lowercase() || "UNREGISTERED" in e.message.orEmpty()) -> "SearchUP isn't registered with Google yet"
-        e is ApiException && e.statusCode == CommonStatusCodes.API_NOT_CONNECTED -> "This phone has no Google Play services"
+        code(e) != null -> playTrouble(code(e)!!, version(GMS), version("com.android.vending") != null)
         e is ApiException -> "Google couldn't sign you in (${e.statusCode})"
         e is Refused && e.code == 403 && "storageQuota" in e.body -> "Your Google storage is full"
         e is Refused && e.code == 403 && ("accessNotConfigured" in e.body || "SERVICE_DISABLED" in e.body) -> "Google Drive isn't switched on for SearchUP yet"
@@ -81,7 +102,9 @@ class Sync(private val app: Application, private val scope: CoroutineScope, priv
     /** A pass for the file, good for about an hour. Only [ask] may bring up a screen; null when that was closed. */
     private suspend fun token(ask: Boolean): String? {
         if (BuildConfig.SYNC_TEST.isNotEmpty()) return "test"
-        val r = google.authorize(AuthorizationRequest.builder().setRequestedScopes(scopes).apply { val e = email; if (e != null) setAccount(Account(e, "com.google")) else if (ask) setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT) }.build()).get()
+        // Asked first, because Google's library waits forever for a Google Play that is switched off or missing.
+        val state = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(app); if (state != 0) throw NoPlay(state)
+        val r = withTimeoutOrNull(30_000) { google.authorize(AuthorizationRequest.builder().setRequestedScopes(scopes).apply { val e = email; if (e != null) setAccount(Account(e, "com.google")) else if (ask) setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT) }.build()).get() } ?: throw NoPlay(CommonStatusCodes.TIMEOUT)
         if (!r.hasResolution()) return r.accessToken ?: throw Lapsed()
         val show = askGoogle; if (!ask || show == null) throw Lapsed()
         val back = suspendCancellableCoroutine<Intent?> { c -> show(r.pendingIntent!!) { if (c.isActive) c.resume(it) } } ?: return null
@@ -121,3 +144,5 @@ class Sync(private val app: Application, private val scope: CoroutineScope, priv
 
     private suspend fun <T> Task<T>.get(): T = suspendCancellableCoroutine { c -> addOnCompleteListener { t -> if (c.isActive) { val e = t.exception; if (e != null) c.resumeWithException(e) else c.resume(t.result) } } }
 }
+
+private const val GMS = "com.google.android.gms"

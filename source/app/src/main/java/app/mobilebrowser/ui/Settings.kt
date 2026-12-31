@@ -387,6 +387,7 @@ private fun SyncGroup(b: Browser) {
     if (!s.on) {
         Group("Google Sync", "$what stay the same on every phone you sign in on. They're kept in a private part of your own Google Drive. Open tabs, history and passwords aren't sent.") {
             Line("Sign In With Google", lead = { Glyph(I.Outlined.CloudSync) }, trail = { More() }) { s.connect() }
+            s.remedy?.let { Line("${it.first} Google Play Services", lead = { Glyph(I.Outlined.Build) }, trail = { More() }) { s.mend() } }
         }
         if (s.trouble != null || s.busy) State("")
     } else {

@@ -476,4 +476,12 @@ class CoreTest {
         assertTrue("reasoning_effort" in ownRequest("kimi", "m", "s", "p", false)); assertFalse("reasoning_effort" in ownRequest("other", "m", "s", "p", true))
         assertTrue(ownProviders.all { it.base.isEmpty() || it.base.startsWith("https://") })
     }
+    @Test fun playTroubleNamed() {
+        assertEquals("This device has no Google Play services", playTrouble(1, null, false))
+        assertTrue("turned off" in playTrouble(3, "26.1", true)); assertEquals("Turn On", playRemedy(3, "26.1")); assertEquals("Update", playRemedy(2, "20.1"))
+        assertTrue("Play Store" in playTrouble(9, "26.1", false)); assertTrue("recognizes" in playTrouble(9, "26.1", true)); assertNull(playRemedy(9, "26.1"))
+        // Play services that is there is never called missing.
+        for (c in 0..30) assertFalse("has no" in playTrouble(c, "26.1", true))
+        assertEquals("Google Play services isn't answering (code 16, version 26.32.37)", playTrouble(16, "26.32.37 (260400-975129007)", true))
+    }
 }

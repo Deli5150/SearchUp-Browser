@@ -49,7 +49,8 @@ fun BoxScope.Welcome(b: Browser) {
             Text("Sign in with Google?", Modifier.padding(start = 28.dp, end = 28.dp, top = 20.dp), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Text("Your settings, bookmarks, pins and tab layout come along to every phone you use. They're kept in a private part of your own Google Drive.", Modifier.padding(start = 34.dp, end = 34.dp, top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
             Text(s.trouble ?: "You can also do this later in Settings.", Modifier.padding(horizontal = 34.dp, vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodySmall, color = if (s.trouble != null) c.error else c.onSurfaceVariant, textAlign = TextAlign.Center)
-            Button({ s.connect() }, Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(50.dp), enabled = !s.busy) { Text(if (s.busy) "Signing in\u2026" else if (s.trouble != null) "Try Again" else "Sign In With Google") }
+            val fix = s.remedy
+            Button({ if (fix != null) s.mend() else s.connect() }, Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(50.dp), enabled = !s.busy) { Text(if (s.busy) "Signing in\u2026" else if (fix != null) fix.first else if (s.trouble != null) "Try Again" else "Sign In With Google") }
             TextButton({ b.greeted() }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).height(48.dp)) { Text("Not Now") }
         }
         if (tour) TourSheet("Continue") { tour = false }
