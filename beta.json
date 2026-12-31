@@ -1,24 +1,24 @@
 {
- "code": 52,
- "name": "0.13-beta2",
+ "code": 53,
+ "name": "0.13-beta3",
  "minSdk": 31,
  "beta": true,
- "notes": "Hold Start + Select for about a second to switch the controller between Browse and Gamepad without touching the screen. You can turn this off in Settings > Controller. Games are also told the sticks were let go when you switch, so nothing keeps moving.",
+ "notes": "Going back no longer closes the app, whether you use the B button, the back swipe or the back button. Use Home or swipe up to leave.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta2/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta3/SearchUP-arm64-v8a.apk",
    "size": 47753121,
-   "sha256": "fd662efeddad261f30cd8426244d3f61d42df745a66ad706b77aaf956177adf1"
+   "sha256": "c132c462dc54e1e687b75bedfbfe8f68cbfc0e503dee13c4cf1f11f499b6aa28"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta2/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta3/SearchUP-armeabi-v7a.apk",
    "size": 20013898,
-   "sha256": "d2b4120d5e2b234f4cd915f33055ade9684df18d8adb94e993f0c5f1e87f88dc"
+   "sha256": "639d15d32a934e8b9c520cbb833d6e3436da8fb3f8e54dfb39e9136ce664b9ac"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta2/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta3/SearchUP-x86_64.apk",
    "size": 55153447,
-   "sha256": "06ba396ca4a469dfbb9e41b1b0d204e1c05ace9dcb3d593c4d1b050e99e33c11"
+   "sha256": "0f57847889d995b7b566c74bf988a9ea5d5d3765e4862a9d642019936288a305"
   }
  }
 }
