@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.*
@@ -173,9 +174,15 @@ fun TabStyleGlyph(style: Int) {
 
 /** A short list of options in a small floating menu. */
 @Composable
-fun <T> Options(open: Boolean, close: () -> Unit, options: List<Pair<T, String>>, now: T?, lead: (@Composable (T) -> Unit)? = null, pick: (T) -> Unit) = DropdownMenu(open, close, shape = RoundedCornerShape(20.dp), containerColor = MaterialTheme.colorScheme.surfaceVariant) {
+fun <T> Options(open: Boolean, close: () -> Unit, options: List<Pair<T, String>>, now: T?, lead: (@Composable (T) -> Unit)? = null, pick: (T) -> Unit) {
+    // Android passes no stick on to a menu with the focus. With a controller the window under it keeps that, and with it the way back.
+    val view = LocalView.current; val pad = (view.context.applicationContext as? app.mobilebrowser.App)?.browser?.pointer?.takeIf { it.on }
+    if (pad != null) androidx.activity.compose.BackHandler(open) { close() }
+    DropdownMenu(open, close, shape = RoundedCornerShape(20.dp), containerColor = MaterialTheme.colorScheme.surfaceVariant, properties = androidx.compose.ui.window.PopupProperties(focusable = pad == null)) {
     SameBars()
+    val own = LocalView.current; if (pad != null) DisposableEffect(own) { pad.menu = own.rootView; onDispose { pad.menu = null } }
     for ((v, n) in options) DropdownMenuItem({ Text(n, style = MaterialTheme.typography.bodyLarge) }, { close(); pick(v) }, leadingIcon = lead?.let { { it(v) } }, trailingIcon = { if (v == now) Icon(I.Rounded.Check, null, Modifier.size(20.dp)) })
+    }
 }
 
 /** The rounded search field that floats at the foot of settings and lists. */

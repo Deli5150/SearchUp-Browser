@@ -125,6 +125,19 @@ data class Prefs(
     val barStyle: Int = 0,
     /** With a game controller connected and the phone on its side, the buttons stay folded up. */
     val gaming: Boolean = true,
+    /** A controller browses, instead of being left to the page. Kept on each device. */
+    val padBrowse: Boolean = true,
+    /** The tag that changes that, and how far down the edge it sits. */
+    val padTag: Boolean = true,
+    val padTagAt: Float = 0.5f,
+    /** Holding Start and Select changes it as well, for when the screen is out of reach. */
+    val padCombo: Boolean = true,
+    /** Buttons that do something else than at first; see [padButtons]. */
+    val padKeys: Map<String, String> = emptyMap(),
+    val padLeft: String = "scroll",
+    val padRight: String = "mouse",
+    val padPointer: Int = 1,
+    val padScroll: Int = 1,
     val devTools: Boolean = false,
     /** Look for new versions of the app by itself. */
     val updates: Boolean = true,

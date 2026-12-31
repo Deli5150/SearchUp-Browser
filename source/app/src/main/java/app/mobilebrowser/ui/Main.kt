@@ -117,6 +117,7 @@ fun Root(b: Browser, unlock: (String, () -> Unit) -> Unit) {
             Welcome(b)
             Clock()
             Overlays(b, null)
+            PadTag(b)
         }
     }
 }
@@ -289,10 +290,10 @@ private fun PageScreen(b: Browser, layer: GraphicsLayer, searching: Boolean, mar
             panel == Panel.Tint || panel == Panel.Css -> panel = Panel.Site
             panel != Panel.None -> panel = Panel.None
             b.canBack() || p.failure != null -> b.back()
-            else -> b.activity?.moveTaskToBack(true)
         }
     }
 
+    val menu = panel in setOf(Panel.Menu, Panel.Downloads) || hold.open; DisposableEffect(menu) { b.menu = menu; onDispose { b.menu = false } }
     // Opening search pushes the page back into a rounded card.
     val away by animateFloatAsState(if (searching) 1f else 0f, glide(), label = "away")
     // Arriving from the tabs or home there is no page on screen to move away.
@@ -302,7 +303,7 @@ private fun PageScreen(b: Browser, layer: GraphicsLayer, searching: Boolean, mar
     // With a controller in hand the buttons are only in the way, so they stay folded up unless they are asked for, until the game goes on.
     val aside = aside(b); val peek = b.pads.peek
     val spare = peek && panel == Panel.None && !hold.open && !searching && summary == null
-    if (aside) { LaunchedEffect(p, p.collapsed, peek) { if (!peek) p.collapsed = true }; LaunchedEffect(p, spare) { if (spare) { kotlinx.coroutines.delay(5000); b.pads.peek = false } }; DisposableEffect(p) { onDispose { b.pads.peek = false; p.collapsed = false } } }
+    if (aside) { LaunchedEffect(p, p.collapsed, peek) { if (!peek) p.collapsed = true }; LaunchedEffect(p, spare, b.pads.beat) { if (spare) { kotlinx.coroutines.delay(5000); b.pads.peek = false } }; DisposableEffect(p) { onDispose { b.pads.peek = false; p.collapsed = false } } }
     LaunchedEffect(aside, peek, waiting, p) { if (aside && !peek && !waiting) p.view.requestFocus() }
     val awake = aside && p.game && b.pads.active; DisposableEffect(awake) { view.keepScreenOn = awake; onDispose { view.keepScreenOn = false } }
     if (android.os.Build.VERSION.SDK_INT >= 35) LaunchedEffect(p, p.game) { p.view.requestedFrameRate = if (p.game) android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH else android.view.View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT }

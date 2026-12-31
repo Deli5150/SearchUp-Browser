@@ -50,6 +50,13 @@ abstract class PageWindow : ComponentActivity() {
         b.needPermissions = { p, done -> asked = done; permissions.launch(p.toTypedArray()) }
     }
 
+    // A controller that browses is dealt with before anything on screen hears of it.
+    override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean { b.pads.heard(e); return b.pointer.key(e) || super.dispatchKeyEvent(e) }
+    override fun dispatchGenericMotionEvent(e: android.view.MotionEvent): Boolean { b.pads.heard(e); return b.pointer.motion(e) || super.dispatchGenericMotionEvent(e) }
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean { if (!b.pointer.mine) b.pointer.hide(); return super.dispatchTouchEvent(e) }
+    override fun onWindowFocusChanged(has: Boolean) { super.onWindowFocusChanged(has); b.pointer.windows() }
+    override fun onPause() { b.pointer.stop(); super.onPause() }
+
     override fun onStart() { super.onStart(); attach() }
     // Side by side on a split screen, the one being used counts.
     override fun onTopResumedActivityChanged(top: Boolean) { super.onTopResumedActivityChanged(top); if (top) attach() }
@@ -73,6 +80,8 @@ class MainActivity : PageWindow() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        // Going back never leaves the app. Added first, this only gets what nothing on screen had a use for.
+        onBackPressedDispatcher.addCallback(this) { }
         enableEdgeToEdge(); bars = app.mobilebrowser.ui.Bars(this) { true }
         attach(); b.renew()
         WebView.setWebContentsDebuggingEnabled(b.prefs.devTools)
@@ -99,9 +108,6 @@ class MainActivity : PageWindow() {
     override fun onResume() { super.onResume(); b.updates.resume(); b.findKin(); if (away) { away = false; b.opened() } }
 
     override fun onPause() { if (b.floating == null) b.snapshot(); super.onPause() }
-
-    override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean { b.pads.heard(e); return super.dispatchKeyEvent(e) }
-    override fun dispatchGenericMotionEvent(e: android.view.MotionEvent): Boolean { b.pads.heard(e); return super.dispatchGenericMotionEvent(e) }
 
     private val floatButton = object : android.content.BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { b.floatToggle() } }
 

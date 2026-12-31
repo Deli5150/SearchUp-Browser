@@ -13,13 +13,13 @@ val Saved.shared get() = Shared(prefs, pins, rules, spaces)
 
 private val form = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 /** Choices about one phone rather than about the browser. */
-private val own = setOf("beta", "sideTabs", "model")
+private val own = setOf("beta", "sideTabs", "model", "padBrowse", "padTagAt")
 
 /** Written down for the others to read. [Prefs.beta] and the like stay out. */
 fun Shared.write(): JsonObject = form.encodeToJsonElement(Shared.serializer(), this).jsonObject.let { o -> JsonObject(o + ("prefs" to JsonObject(o.getValue("prefs").jsonObject - own))) }
 
 /** Reads it back; what belongs to this phone alone is taken from [here]. */
-fun readShared(o: JsonObject, here: Prefs): Shared = form.decodeFromJsonElement(Shared.serializer(), o).let { it.copy(prefs = it.prefs.copy(beta = here.beta, sideTabs = here.sideTabs, model = here.model).given()) }
+fun readShared(o: JsonObject, here: Prefs): Shared = form.decodeFromJsonElement(Shared.serializer(), o).let { it.copy(prefs = it.prefs.copy(beta = here.beta, sideTabs = here.sideTabs, model = here.model, padBrowse = here.padBrowse, padTagAt = here.padTagAt).given()) }
 fun readShared(text: String): Shared? = runCatching { form.decodeFromString(Shared.serializer(), text) }.getOrNull()
 fun parseShared(text: String): JsonObject? = runCatching { form.parseToJsonElement(text).jsonObject }.getOrNull()
 

@@ -64,7 +64,12 @@ class Browser(val app: Application) {
     val models = OfflineModels(app, scope, { say(it) }) { m -> setPrefs { it.copy(model = m.id) } }
     val summarizer: Summarizer = Summarizer(app, models, OwnModel(app)) { saved.prefs.model }
     val desk = Desk(this)
-    val pads = Pads(app)
+    val pads = Pads(app) { prefs.padBrowse }
+    val pointer by lazy { Pointer(this) }
+    /** A menu lies over the page, and the controller's tag would lie over the menu. */
+    var menu by mutableStateOf(false)
+    /** Hands the controller to the browser, or to the page. */
+    fun padMode(browse: Boolean) { pointer.stop(); setPrefs { it.copy(padBrowse = browse) }; if (browse) pointer.letGo(); if (!browse && ui is Ui.Page && shelf == null) page?.view?.requestFocus() }
     val fragile = Fragile(app) { scope.launch { say("Fitting this site's 3D to your phone. The first time takes longer.") } }
     val installer = Installer(app)
     private val grabber = Grabber(app) { js("take") }
@@ -403,6 +408,9 @@ class Browser(val app: Application) {
         if (privateTabs.any { it.id in ids }) privateTabs.toList().arranged(ids).forEachIndexed { i, t -> if (privateTabs[i] !== t) privateTabs[i] = t }
         else update { it.copy(tabs = it.tabs.arranged(ids)) }
     }
+
+    /** The tab next to this one, and nothing beyond the last. */
+    fun beside(by: Int) { val l = (if (inPrivate) privateTabs.filter { it.id !in locked } else saved.tabs).laid(prefs.tabStyle); l.getOrNull(l.indexOfFirst { it.id == currentId } + by)?.let { select(it.id, by) } }
 
     fun step(by: Int) {
         val list = (if (inPrivate) privateTabs.filter { it.id !in locked } else saved.tabs).laid(prefs.tabStyle)

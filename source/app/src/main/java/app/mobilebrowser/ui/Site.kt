@@ -79,6 +79,7 @@ fun SiteScreen(b: Browser, s: SiteApp, badge: Bitmap?) = Look {
         if (b.front == s.id) NoticeBar(b, Modifier.align(Alignment.BottomCenter).offset(y = 50.dp), 78.dp)
         Clock()
         Overlays(b, s.id)
+        PadTag(b)
     }
 
     if (s.menu) Sheet(s.site.name, { s.menu = false }) {

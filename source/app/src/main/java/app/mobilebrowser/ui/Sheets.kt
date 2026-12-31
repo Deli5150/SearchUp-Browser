@@ -78,7 +78,8 @@ private class Tug(val far: Float, val fast: Float, val scope: kotlinx.coroutines
     override fun onPreScroll(available: Offset, source: NestedScrollSource) = if (source == NestedScrollSource.UserInput && pull > 0f && available.y < 0f) Offset(0f, by(available.y, far)) else Offset.Zero
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
         if (consumed.y != 0f) { moved = now(); if (source == NestedScrollSource.UserInput) may = false }
-        if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+        // A controller's stick, or a wheel, never lets go, so it can't pull.
+        if (source != NestedScrollSource.UserInput || available.y <= 0f || now() - Pointer.wheeled < 400) return Offset.Zero
         if (may == null) may = now() - moved > 500
         return if (may == true) Offset(0f, by(available.y, far)) else Offset.Zero
     }

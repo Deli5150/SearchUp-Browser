@@ -484,4 +484,18 @@ class CoreTest {
         for (c in 0..30) assertFalse("has no" in playTrouble(c, "26.1", true))
         assertEquals("Google Play services isn't answering (code 16, version 26.32.37)", playTrouble(16, "26.32.37 (260400-975129007)", true))
     }
+    @Test fun padButtonsChosen() {
+        val p = Prefs(); assertEquals("click", p.padDoes("r2")); assertEquals("menu", p.padDoes("l2")); assertEquals("back", p.padDoes("b")); assertEquals("search", p.padDoes("x")); assertEquals("bookmarks", p.padDoes("y"))
+        val q = p.withPad("b", "tabs"); assertEquals("tabs", q.padDoes("b")); assertEquals("back", q.withPad("b", "back").padDoes("b")); assertTrue(q.withPad("b", "back").padKeys.isEmpty())
+        assertEquals("", p.withPad("a", "").padDoes("a")); assertEquals("back", p.copy(padKeys = mapOf("b" to "from the future")).padDoes("b"))
+        assertTrue(padButtons.all { k -> padActions.any { it.first == k.first } }); assertEquals(padButtons.size, padButtons.map { it.id }.toSet().size)
+    }
+    @Test fun sticksRestInTheMiddle() {
+        assertEquals(0f to 0f, stick(0.1f, -0.1f)); val (x, y) = stick(1f, 0f); assertEquals(1f, x, 0.001f); assertEquals(0f, y, 0f)
+        assertTrue(stick(0.5f, 0f).first in 0.05f..0.4f); val (u, v) = stick(1f, 1f); assertTrue(kotlin.math.hypot(u, v) <= 1.001f)
+    }
+    @Test fun padModeStaysOnItsDevice() {
+        val here = Prefs(padBrowse = false, padTagAt = 0.2f); val sent = Shared(Prefs(padKeys = mapOf("a" to "tabs"))).write()
+        val got = readShared(sent, here).prefs; assertFalse(got.padBrowse); assertEquals(0.2f, got.padTagAt); assertEquals("tabs", got.padDoes("a"))
+    }
 }

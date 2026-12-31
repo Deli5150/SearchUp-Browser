@@ -53,6 +53,12 @@ Settings > Bottom Buttons has two looks. Minimal is a round search button with t
 
 With a controller connected and the phone on its side, the buttons fold into the site's name. Tap it to bring them back; they fold away again after five seconds. Settings > Bottom Buttons turns this off.
 
+## Controller
+
+With a game controller connected, a tag on the right edge of the screen says who has it: a mouse for Browse, a gamepad for Gamepad (XInput), where the page gets everything. Tap it to change over, or hold Start and Select together for a moment.
+
+In Browse (`web/Pointer.kt`) the right stick moves a pointer and the left one scrolls. R2 or A clicks, L2 is a right click, B goes back, X opens the search box, Y the bookmarks, L1 and R1 change tabs, and the D-pad plays, skips and fills the screen. Settings > Controller changes all of it. Clicks are sent as touches, and a right click as a long press. The on-screen keyboard belongs to another app, so the pointer can't reach it.
+
 ## Summaries
 
 Pinching a page folds it into a summary. It is written by whichever of these is chosen in Settings > Summarize:
