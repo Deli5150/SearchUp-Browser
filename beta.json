@@ -1,24 +1,24 @@
 {
- "code": 55,
- "name": "0.14",
+ "code": 56,
+ "name": "0.14.1-beta1",
  "minSdk": 31,
  "beta": true,
- "notes": "Bring your bookmarks over from Chrome on your phone: open your bookmarks, tap + and choose Import Bookmarks. Importing again only adds what's new. Swiping back closes the app again when there's nothing left to go back to, while B on a controller never does.",
+ "notes": "Importing bookmarks now keeps every bookmark, folder and folder inside a folder exactly where it was. If an earlier import came out wrong, import the file again to repair it.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14/SearchUP-arm64-v8a.apk",
-   "size": 47753109,
-   "sha256": "e446b3999418493f808740ed3247debd0fd7ca72197915db71d72c04a0cdae7e"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta1/SearchUP-arm64-v8a.apk",
+   "size": 47753117,
+   "sha256": "3eb884d60fe1aaa33773b7d8cb19522c80c8ef20f248d7d1ee9571739d26a9a8"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14/SearchUP-armeabi-v7a.apk",
-   "size": 20013886,
-   "sha256": "7105cf345c973ab70e3dbb93289e5bd14422e9a31a7e9fd59ae62bc743ad1621"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta1/SearchUP-armeabi-v7a.apk",
+   "size": 20013894,
+   "sha256": "f1c585a0dc9f2af64c6cf34aacaaf44954c4c9e6ccca081ca4da04541bcdbf37"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14/SearchUP-x86_64.apk",
-   "size": 55153435,
-   "sha256": "62b5ee01b624e604eaa61fe8faf08d1ee2b3799979bf410144a82dfc69f50bcf"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta1/SearchUP-x86_64.apk",
+   "size": 55153443,
+   "sha256": "7f1b543cd3ef53928f0dea2a10e457ca9a341facbcb6e25bdd0dbb0cd3943159"
   }
  }
 }
