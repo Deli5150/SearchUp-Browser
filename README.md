@@ -25,7 +25,6 @@ Once installed, SearchUP offers new versions by itself. New features show up fir
 - Bookmarks in spaces and folders, kept the same on all your phones with Google sync if you want it
 - Any website as an app on your home screen
 - Pages sent to and from your computer, with the extension for [Chrome](https://chromewebstore.google.com/detail/foebeedeghaofacmfkpbcohjpcodmgce) and [Firefox](https://addons.mozilla.org/firefox/addon/searchup/)
-- Bringing your bookmarks over from Chrome on your phone, or from any browser
 - Browsing with a game controller, with a pointer on the stick and buttons you can change, or handing it to a web game
 - Buttons that get out of the way when you play a web game with a controller
 - Pages translated on your phone
