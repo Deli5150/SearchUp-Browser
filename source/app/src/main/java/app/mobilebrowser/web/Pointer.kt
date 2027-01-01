@@ -55,11 +55,16 @@ class Pointer(private val b: Browser) {
         b.activity?.window?.superDispatchGenericMotionEvent(n); n.recycle(); e.recycle()
     }
 
+    /** When a button was last used. Android makes a step back of a B that no page wanted, and doesn't say where it came from. */
+    private var pressed = 0L
+    /** Whether a step back right now is the controller's, and not a swipe. */
+    val stepping get() = SystemClock.uptimeMillis() - pressed < 600
+
     /** True when the key was the controller's and has been dealt with. */
     fun key(e: KeyEvent): Boolean {
         val id = button(e.keyCode) ?: return false
         if (!b.pads.has(e.deviceId)) return false
-        combo(id, e)
+        pressed = SystemClock.uptimeMillis(); combo(id, e)
         // Whoever heard it go down hears it come up, or a game would think it is still held.
         if (e.action == KeyEvent.ACTION_UP) { val mine = held[id]?.contains(KEY) == true; set(id, KEY, false); return mine }
         if (!on) return false
@@ -153,6 +158,7 @@ class Pointer(private val b: Browser) {
     }
 
     private fun back() {
+        pressed = SystemClock.uptimeMillis()
         val r = front() ?: return
         if (r.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true) { r.windowInsetsController?.hide(WindowInsets.Type.ime()); return }
         // Menus are windows inside a window, and only know the key.

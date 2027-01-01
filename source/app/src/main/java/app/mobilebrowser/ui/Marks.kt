@@ -260,8 +260,7 @@ fun MarksPanel(b: Browser, unlock: (String, () -> Unit) -> Unit, side: () -> Flo
     fun shut(s: Space) = s.locked && s.id !in free
     LaunchedEffect(now?.id) { chosen = null; b.space = now?.id }
     BackHandler { if (lifted != null) lifted = null else if (chosen != null) chosen = null else close() }
-    val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) take(b, u, now?.takeIf { !shut(it) }?.id) }
-    val import = { runCatching { load.launch(arrayOf("text/html", "application/xhtml+xml")) }.onFailure { b.say("No app on this phone can pick files") }; Unit }
+    var bring by remember { mutableStateOf(false) }; val import = { bring = true }
 
     // Pulling past the last space brings out a plus; far enough, letting go makes a new one.
     var pull by remember { mutableFloatStateOf(0f) }; val far = with(density) { 74.dp.toPx() }; val armed by remember { derivedStateOf { pull > far } }
@@ -377,16 +376,42 @@ fun MarksPanel(b: Browser, unlock: (String, () -> Unit) -> Unit, side: () -> Flo
     if (move.isNotEmpty() && now != null) MoveSheet(b, move, now.id, { move = emptyList() }) { chosen = null }
     peek?.let { u -> Sheet(hostOf(u) ?: "Peek", { peek = null }, tall = true) { Peek(b, u, now?.locked == true || b.prefs.alwaysPrivate); Group { Line("Open", lead = { Glyph(I.AutoMirrored.Outlined.OpenInNew) }) { peek = null; b.open(u, now?.locked == true || b.prefs.alwaysPrivate) } } } }
     if (computers) SendSheet(b, null, false) { computers = false }
+    if (bring) ImportSheet(b, now?.takeIf { !shut(it) }?.id, { bring = false }) { id -> scope.launch { withFrameNanos { }; pager.animateScrollToPage(b.saved.spaces.indexOfFirst { it.id == id }.coerceAtLeast(0)) } }
 }
 
 private fun List<Node>.every(): Set<String> = flatMap { listOf(it.id) + it.children.every() }.toSet()
 
-/** Reads the bookmarks file of any browser into [space], or into a space of its own. */
-fun take(b: Browser, uri: Uri, space: String?) = b.launch {
-    val got = withContext(Dispatchers.IO) { runCatching { parseBookmarks(b.app.contentResolver.openInputStream(uri)!!.bufferedReader().readText()) }.getOrDefault(emptyList()) }
-    if (got.isEmpty()) { b.say("No bookmarks found in that file"); return@launch }
-    b.update { s -> s.copy(spaces = if (s.spaces.any { it.id == space }) s.spaces.map { if (it.id == space) it.copy(items = it.items + got) else it } else s.spaces + Space("Imported", "tray", 0, items = got)) }
-    b.shelf = Shelf.Bookmarks; b.say("Imported ${got.flat().size} bookmarks")
+/** Reads a bookmarks file into [space], or into a space of its own, as Chrome's always are. [then] is given the space they went to. */
+private fun take(b: Browser, uri: Uri, space: String?, then: (String) -> Unit) = b.launch {
+    val got = withContext(Dispatchers.IO) { runCatching { b.app.contentResolver.openInputStream(uri)!!.use(::findBookmarks) }.getOrNull() }
+    if (got == null || got.marks.isEmpty()) { b.say("No bookmarks found in that file"); return@launch }
+    val name = if (got.zip) "Chrome" else "Imported"
+    val old = b.saved.spaces.firstOrNull { if (got.zip) it.name == name else it.id == space }; val to = old ?: Space(name, "tray", 0)
+    val items = to.items.joined(got.marks); val all = got.marks.flat().size; val new = items.flat().size - to.items.flat().size
+    if (new > 0) b.update { s -> s.copy(spaces = if (old == null) s.spaces + to.copy(items = items) else s.spaces.map { if (it.id == to.id) it.copy(items = it.items.joined(got.marks)) else it }) }
+    b.space = to.id; b.shelf = Shelf.Bookmarks; then(to.id)
+    b.say(if (new == 0) "Those bookmarks are all here already" else "Imported $new ${if (new == 1) "bookmark" else "bookmarks"}" + if (new < all) ". ${all - new} were here already" else "")
+}
+
+/** Google's export page with only Chrome ticked. */
+private const val TAKEOUT = "https://takeout.google.com/settings/takeout/custom/chrome"
+
+/** Brings bookmarks from elsewhere. Chrome on a phone can't export them or show them to other apps, but Google gives them out. */
+@Composable
+fun ImportSheet(b: Browser, space: String?, close: () -> Unit, then: (String) -> Unit = {}) = Sheet("Import Bookmarks", close, tall = true) {
+    val context = LocalContext.current; val slide = LocalClose.current
+    val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) { take(b, u, space, then); slide() } }
+    fun pick(vararg types: String) { runCatching { load.launch(arrayOf(*types)) }.onFailure { android.widget.Toast.makeText(context, "No app on this phone can pick files", android.widget.Toast.LENGTH_SHORT).show() } }
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+        Group("From Chrome on This Phone", "Chrome has no export of its own on phones, so this goes through your Google account. It brings the bookmarks that Chrome syncs to it. The zip file also holds your Chrome history, so delete it once you're done. SearchUP only takes the bookmarks.") {
+            Line("1. Ask Google for a Copy", "Opens in Chrome. Tap Next step, then Create export", lead = { Glyph(I.AutoMirrored.Outlined.OpenInNew) }) {
+                runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(TAKEOUT)).setPackage("com.android.chrome")) }.onFailure { slide(); b.shelf = null; b.open(TAKEOUT, false) }
+            }
+            Line("2. Download It", "Google emails you a link when it's ready, often within minutes", lead = { Glyph(I.Outlined.MailOutline) }) { }
+            Line("3. Choose the Zip File", "There's no need to unpack it", lead = { Glyph(I.Outlined.FolderZip) }) { pick("application/zip", "application/x-zip-compressed", "application/octet-stream") }
+        }
+        Group("From Another Browser", "The HTML file a browser exports, folders included.") { Line("Choose a Bookmarks File", lead = { Glyph(I.Outlined.BookmarkBorder) }) { pick("text/html", "application/xhtml+xml", "application/zip") } }
+    }
 }
 
 @Composable

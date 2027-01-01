@@ -24,3 +24,33 @@ fun parseBookmarks(html: String): List<Node> {
     while (stack.size > 1) { val f = stack.removeLast(); stack.last().items += f.items }
     return stack.last().items
 }
+
+/** What a file held, and whether it was the zip file Google makes of someone's Chrome data. */
+class Found(val marks: List<Node>, val zip: Boolean)
+
+/** Reads a bookmarks file, or the one inside a zip file. Of everything else in there, such as the history, nothing is kept. */
+fun findBookmarks(from: java.io.InputStream): Found {
+    val max = 64 shl 20; val i = from.buffered(); i.mark(4); val zip = i.read() == 'P'.code && i.read() == 'K'.code; i.reset()
+    if (!zip) return Found(parseBookmarks(i.readNBytes(max).decodeToString()), false)
+    val z = java.util.zip.ZipInputStream(i); var best = emptyList<Node>(); var named = false
+    while (true) {
+        val name = (z.nextEntry ?: break).name.lowercase()
+        if (!name.endsWith(".html") && !name.endsWith(".htm")) continue
+        // The reading list is written the same way. File names follow the account's language, so without the word the longest list it is.
+        val sure = "bookmark" in name.substringAfterLast('/'); if (named && !sure) continue
+        val got = parseBookmarks(z.readNBytes(max).decodeToString())
+        if (sure && !named || got.flat().size > best.flat().size) { best = got; named = sure }
+    }
+    return Found(best, true)
+}
+
+/** Adds [more], without what is here already. Folders of the same name become one. */
+fun List<Node>.joined(more: List<Node>): List<Node> {
+    val have = flat().mapTo(HashSet()) { it.url }
+    fun fresh(l: List<Node>): List<Node> = l.mapNotNull { n -> if (n.url != null) n.takeIf { it.url !in have } else fresh(n.children).takeIf { it.isNotEmpty() }?.let { n.copy(children = it) } }
+    fun put(to: List<Node>, l: List<Node>): List<Node> = l.fold(to) { all, n ->
+        val at = if (n.url != null) -1 else all.indexOfFirst { it.url == null && it.title == n.title }
+        if (at < 0) all + n else all.toMutableList().also { it[at] = it[at].copy(children = put(it[at].children, n.children)) }
+    }
+    return put(this, fresh(more))
+}

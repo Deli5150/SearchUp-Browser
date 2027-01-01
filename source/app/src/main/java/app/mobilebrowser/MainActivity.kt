@@ -80,8 +80,8 @@ class MainActivity : PageWindow() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        // Going back never leaves the app. Added first, this only gets what nothing on screen had a use for.
-        onBackPressedDispatcher.addCallback(this) { }
+        // Added first, this only gets what nothing on screen had a use for.
+        onBackPressedDispatcher.addCallback(this) { b.exit() }
         enableEdgeToEdge(); bars = app.mobilebrowser.ui.Bars(this) { true }
         attach(); b.renew()
         WebView.setWebContentsDebuggingEnabled(b.prefs.devTools)

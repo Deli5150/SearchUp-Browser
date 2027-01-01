@@ -498,4 +498,23 @@ class CoreTest {
         val here = Prefs(padBrowse = false, padTagAt = 0.2f); val sent = Shared(Prefs(padKeys = mapOf("a" to "tabs"))).write()
         val got = readShared(sent, here).prefs; assertFalse(got.padBrowse); assertEquals(0.2f, got.padTagAt); assertEquals("tabs", got.padDoes("a"))
     }
+
+    @Test fun chromeBookmarksFromZip() {
+        fun list(vararg u: String) = "<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p><DT><H3>Mobile bookmarks</H3><DL><p>" + u.joinToString("") { "<DT><A HREF=\"$it\">$it</A>" } + "</DL><p></DL><p>"
+        fun zip(vararg f: Pair<String, String>) = java.io.ByteArrayOutputStream().also { o -> java.util.zip.ZipOutputStream(o).use { z -> for ((n, t) in f) { z.putNextEntry(java.util.zip.ZipEntry(n)); z.write(t.toByteArray()); z.closeEntry() } } }.toByteArray().inputStream()
+        val a = findBookmarks(zip("Takeout/Chrome/History.json" to "{}", "Takeout/Chrome/Reading List.html" to list("https://r.com", "https://s.com", "https://t.com"), "Takeout/Chrome/Bookmarks.html" to list("https://a.com", "https://b.com"), "Takeout/archive_browser.html" to "<a href='x'>x</a>"))
+        assertTrue(a.zip); assertEquals(listOf("https://a.com", "https://b.com"), a.marks.flat().map { it.url }); assertEquals("Mobile bookmarks", a.marks.single().title)
+        assertEquals(2, findBookmarks(zip("Takeout/Chrome/Lesezeichen.html" to list("https://a.com", "https://b.com"), "Takeout/Chrome/Leseliste.html" to list("https://r.com"))).marks.flat().size)
+        val plain = findBookmarks(list("https://a.com").byteInputStream()); assertFalse(plain.zip); assertEquals(1, plain.marks.flat().size)
+        assertTrue(findBookmarks(zip("a.json" to "{}")).marks.isEmpty()); assertTrue(findBookmarks("".byteInputStream()).marks.isEmpty())
+    }
+
+    @Test fun importingAgainAddsOnlyWhatIsNew() {
+        val one = listOf(Node("Bar", children = listOf(Node("A", "https://a.com"), Node("In", children = listOf(Node("B", "https://b.com"))))))
+        val two = listOf(Node("Bar", children = listOf(Node("A", "https://a.com"), Node("In", children = listOf(Node("B", "https://b.com"), Node("C", "https://c.com"))), Node("Old", children = listOf(Node("B", "https://b.com"))))))
+        assertEquals(one, one.joined(one)); val r = one.joined(two)
+        assertEquals(listOf("https://a.com", "https://b.com", "https://c.com"), r.flat().map { it.url }); assertEquals(1, r.size); assertEquals(2, r[0].children.size)
+        // The same page in two folders of one file stays in both.
+        assertEquals(3, emptyList<Node>().joined(listOf(Node("X", "https://x.com"), Node("F", children = listOf(Node("X", "https://x.com"), Node("Y", "https://y.com"))))).flat().size)
+    }
 }

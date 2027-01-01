@@ -69,6 +69,8 @@ class Browser(val app: Application) {
     /** A menu lies over the page, and the controller's tag would lie over the menu. */
     var menu by mutableStateOf(false)
     /** Hands the controller to the browser, or to the page. */
+    /** Nothing is left to go back to. A swipe then leaves the app; B on a controller never does, as it is easily pressed once too often. */
+    fun exit() { if (!pointer.stepping) activity?.moveTaskToBack(true) }
     fun padMode(browse: Boolean) { pointer.stop(); setPrefs { it.copy(padBrowse = browse) }; if (browse) pointer.letGo(); if (!browse && ui is Ui.Page && shelf == null) page?.view?.requestFocus() }
     val fragile = Fragile(app) { scope.launch { say("Fitting this site's 3D to your phone. The first time takes longer.") } }
     val installer = Installer(app)

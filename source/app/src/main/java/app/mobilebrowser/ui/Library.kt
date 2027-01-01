@@ -73,7 +73,7 @@ fun TabsScreen(b: Browser, layer: GraphicsLayer, searching: Boolean, leaving: Bo
     val first = remember { booleanArrayOf(true) }; val come = remember(private) { Animatable(if (first[0]) 1f else 0f) }
     LaunchedEffect(private) { first[0] = false; come.animateTo(1f, tween(240)) }
     var held by remember { mutableStateOf<Tab?>(null) }; var more by remember { mutableStateOf(false) }; var tour by remember { mutableStateOf(false) }
-    BackHandler(!searching) { if (b.current != null && !b.lockedOut && !b.landed) { b.diving = b.currentId; b.ui = Ui.Page } }
+    BackHandler(!searching) { if (b.current != null && !b.lockedOut && !b.landed) { b.diving = b.currentId; b.ui = Ui.Page } else b.exit() }
     // Once a page takes over, keep showing what was there: a tab that has just opened must not pop up on the way out.
     val now = (if (private) b.privateTabs.toList() else b.tabs).laid(b.prefs.tabStyle); val kept = remember { arrayOf(now) }; if (!leaving) kept[0] = now
     val list = kept[0]

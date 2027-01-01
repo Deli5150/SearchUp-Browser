@@ -39,7 +39,7 @@ private val spots = listOf(
     Spot("History", I.Outlined.Schedule, "visited pages"),
     Spot("Downloads", I.Outlined.DownloadForOffline, "files saved"),
     Spot("Computers", I.Outlined.LaptopMac, "send tabs desktop chrome firefox extension connect pair browser"),
-    Spot("Sync & Backup", I.Outlined.Devices, "google account drive sync restore export import move phone"),
+    Spot("Sync & Backup", I.Outlined.Devices, "google account drive sync restore export import bookmarks chrome transfer move phone"),
     Spot("Appearance", I.Outlined.Contrast, "dark light theme automatic"),
     Spot("Bottom Buttons", I.Outlined.SpaceBar, "minimal compact bar toolbar address search box layout style look shrink controller gamepad landscape sideways"),
     Spot("Controller", I.Outlined.SportsEsports, "gaming mode gamepad xinput joystick thumbstick mouse pointer cursor browse remap buttons sticks triggers d-pad tag odin"),
@@ -226,10 +226,9 @@ private fun SettingsPage(b: Browser, page: String, unlock: (String, () -> Unit) 
                 Line("Back Up to a File", lead = { Glyph(I.Outlined.FileUpload) }) { save.launch("SearchUP-backup.json") }
                 Line("Restore From a File", lead = { Glyph(I.Outlined.FileDownload) }) { load.launch(arrayOf("application/json", "application/octet-stream")) }
             }
-            val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                if (uri != null) take(b, uri, null)
-            }
-            Group(note = "Any browser's exported HTML file, folders included.") { Line("Import Bookmarks", lead = { Glyph(I.Outlined.BookmarkBorder) }) { import.launch(arrayOf("text/html", "application/xhtml+xml")) } }
+            var bring by remember { mutableStateOf(false) }
+            Group(note = "From Chrome on this phone, or from the file any browser exports.") { Line("Import Bookmarks", lead = { Glyph(I.Outlined.BookmarkBorder) }) { bring = true } }
+            if (bring) ImportSheet(b, null, { bring = false })
         }
         "Website Settings" -> {
             val g = p.sites; fun site(f: (SiteRule) -> SiteRule) = set { it.copy(sites = f(it.sites)) }

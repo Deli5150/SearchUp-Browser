@@ -290,6 +290,7 @@ private fun PageScreen(b: Browser, layer: GraphicsLayer, searching: Boolean, mar
             panel == Panel.Tint || panel == Panel.Css -> panel = Panel.Site
             panel != Panel.None -> panel = Panel.None
             b.canBack() || p.failure != null -> b.back()
+            else -> b.exit()
         }
     }
 
