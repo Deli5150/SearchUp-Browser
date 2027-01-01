@@ -1,24 +1,24 @@
 {
- "code": 57,
- "name": "0.14.1-beta2",
+ "code": 58,
+ "name": "0.14.1-beta3",
  "minSdk": 31,
  "beta": true,
- "notes": "Copy every bookmark from Chrome on your phone, folders included: open your bookmarks, tap + and choose Import Bookmarks. Also new: a GitStore button on GitHub repos that follows the repo and opens it in GitStore (needs GitStore 1.0.2-beta.1).",
+ "notes": "Copying bookmarks from Chrome is much more reliable. It closes pop-ups Chrome puts in the way, tries each bookmark again if it can't be read, and carries on in the same folder after an interruption. If anything is still missing it tells you how many, and Copy Report says where it got stuck, without the names or addresses of your bookmarks.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta2/SearchUP-arm64-v8a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta3/SearchUP-arm64-v8a.apk",
    "size": 47787541,
-   "sha256": "33ee2127f454b53961e60f66ff6914c36573523b4e7732b378816fbbfad96f81"
+   "sha256": "d397191b63b81defc6528cea603774bd7f05326a2d6ae26a826f3334ab73ccd6"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta2/SearchUP-armeabi-v7a.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta3/SearchUP-armeabi-v7a.apk",
    "size": 20048318,
-   "sha256": "d6de0a37376c9092714e59bae1b0e60209a7f672d845b2e632138320c719265a"
+   "sha256": "5e7003a4e5987a0cd218a2562687c1fd0a3b8fe94746e8e463adc58cc5fc286e"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta2/SearchUP-x86_64.apk",
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14.1-beta3/SearchUP-x86_64.apk",
    "size": 55187867,
-   "sha256": "dd8b47d4089c8117e0b49985f4dac6b76ce05821d0ddb704badde868b00460ba"
+   "sha256": "91376ad5edb81d42c9d4f3df0080dfcf4e5e175b16d2116e842f25c7f88bf7f1"
   }
  }
 }
