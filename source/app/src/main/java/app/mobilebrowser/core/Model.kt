@@ -165,7 +165,7 @@ data class Prefs(
 /** Every button that may appear beside the bar. */
 val Prefs.buttons get() = (if (miniButton) smart + "mini" else smart) + (kinButtons - noButtons)
 /** Those that lead to another app. */
-val kinButtons = setOf("apollo", "notes")
+val kinButtons = setOf("apollo", "gitstore", "notes")
 fun Prefs.withButton(id: String, on: Boolean) = if (id == "mini") copy(miniButton = on) else if (id in kinButtons) copy(noButtons = if (on) noButtons - id else noButtons + id) else copy(smart = if (on) smart + id else smart - id)
 
 @Serializable

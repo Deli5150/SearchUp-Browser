@@ -222,7 +222,7 @@ class Browser(val app: Application) {
     fun findKin() = scope.launch {
         kin = withContext(Dispatchers.IO) {
             val pm = app.packageManager
-            mapOf("apollo" to openPost("https://www.reddit.com/comments/a"), "notes" to Intent(NOTES_SAVE).setPackage(NOTES)).mapNotNull { (id, i) -> runCatching {
+            mapOf("apollo" to openPost("https://www.reddit.com/comments/a"), "gitstore" to followRepo("a/b"), "notes" to Intent(NOTES_SAVE).setPackage(NOTES)).mapNotNull { (id, i) -> runCatching {
                 if (pm.resolveActivity(i, 0) == null) return@mapNotNull null
                 // The icon on the home screen: some let you choose another one.
                 val home = pm.getLaunchIntentForPackage(i.`package`!!)?.component
@@ -235,6 +235,11 @@ class Browser(val app: Application) {
     private fun openPost(url: String) = Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(APOLLO).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     fun toApollo(url: String) { runCatching { activity!!.startActivity(openPost(url)) }.onFailure { say("Couldn't open Apollo Delta") } }
+
+    private fun followRepo(repo: String) = Intent(GITSTORE_FOLLOW, "https://github.com/$repo".toUri()).setPackage(GITSTORE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+    /** Opens GitStore on the repository, which it follows from then on. */
+    fun toGitStore(repo: String) { runCatching { activity!!.startActivity(followRepo(repo)) }.onFailure { say("Couldn't open GitStore") } }
 
     /** Opens Delta Notes on a new note with the summary in it. */
     fun toNotes(s: Summary) {
@@ -1572,6 +1577,7 @@ class Browser(val app: Application) {
         val adShield = setOf("html-load.com", "html-load.cc", "content-loader.com", "css-load.com", "img-load.com", "tracksunrise.com")
         val players = listOf("www.youtube.com", "www.youtube-nocookie.com")
         private const val APOLLO = "app.apollodelta.reddit"
+        private const val GITSTORE = "com.deltaapps.gitstore"; private const val GITSTORE_FOLLOW = "com.deltaapps.gitstore.action.FOLLOW"
         private const val NOTES = "app.notes.android"
         private const val NOTES_SAVE = "app.notes.android.SAVE_PAGE"
         const val FLOAT = "app.mobilebrowser.FLOAT"

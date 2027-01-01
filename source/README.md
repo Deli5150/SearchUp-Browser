@@ -53,6 +53,14 @@ Settings > Bottom Buttons has two looks. Minimal is a round search button with t
 
 With a controller connected and the phone on its side, the buttons fold into the site's name. Tap it to bring them back; they fold away again after five seconds. Settings > Bottom Buttons turns this off.
 
+## Bookmarks from Chrome
+
+Chrome on a phone can't export its bookmarks, and Google's export (Takeout) only has those kept in the account. So `web/Copier.kt` is an accessibility service that goes through Chrome's own bookmark screens and reads each name, address and folder. Android keeps it to Chrome (`res/xml/copier.xml`). It only runs when someone has just asked for it, and turns its own permission off afterwards. It finds things by Chrome's view ids. Delete is in the same menu as Edit, so it taps nothing it can't tell for certain is Edit. Whatever Chrome puts in the way is closed with a step back, a bookmark is tried three times, and after an interruption it finds its way back to the folder it was in. What still can't be read is counted, and `Copier.report` says where it got stuck, without names or addresses. If Chrome changes its screens, this is what breaks; the files from Google or any browser (`core/Bookmarks.kt`) still work.
+
+## Other apps
+
+`core/Kin.kt` and `Browser.findKin`. A button for another app only shows when that app is installed and answers to what it would be sent, and never in private tabs. GitStore (1.0.2 and up) is sent `com.deltaapps.gitstore.action.FOLLOW` with the repository's link; it follows the repository and opens its page.
+
 ## Controller
 
 With a game controller connected, a tag on the right edge of the screen says who has it: a mouse for Browse, a gamepad for Gamepad (XInput), where the page gets everything. Tap it to change over, or hold Start and Select together for a moment.

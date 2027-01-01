@@ -509,12 +509,67 @@ class CoreTest {
         assertTrue(findBookmarks(zip("a.json" to "{}")).marks.isEmpty()); assertTrue(findBookmarks("".byteInputStream()).marks.isEmpty())
     }
 
+    private fun shape(l: List<Node>): List<Any> = l.map { if (it.url != null) it.title to it.url else it.title to shape(it.children) }
+
     @Test fun importingAgainAddsOnlyWhatIsNew() {
-        val one = listOf(Node("Bar", children = listOf(Node("A", "https://a.com"), Node("In", children = listOf(Node("B", "https://b.com"))))))
-        val two = listOf(Node("Bar", children = listOf(Node("A", "https://a.com"), Node("In", children = listOf(Node("B", "https://b.com"), Node("C", "https://c.com"))), Node("Old", children = listOf(Node("B", "https://b.com"))))))
-        assertEquals(one, one.joined(one)); val r = one.joined(two)
-        assertEquals(listOf("https://a.com", "https://b.com", "https://c.com"), r.flat().map { it.url }); assertEquals(1, r.size); assertEquals(2, r[0].children.size)
-        // The same page in two folders of one file stays in both.
-        assertEquals(3, emptyList<Node>().joined(listOf(Node("X", "https://x.com"), Node("F", children = listOf(Node("X", "https://x.com"), Node("Y", "https://y.com"))))).flat().size)
+        fun m(t: String) = Node(t, "https://$t.com")
+        fun f(t: String, vararg n: Node) = Node(t, children = n.toList())
+        val one = listOf(f("Bar", m("a"), f("In", m("b")), m("z")))
+        assertEquals(one, one.joined(listOf(f("Bar", m("a"), f("In", m("b")), m("z")))))
+        // New ones land where they are in the file, and a page that is elsewhere already still goes in its folder.
+        val two = listOf(f("New", m("n")), f("Bar", m("a"), m("x"), f("In", m("b"), m("a")), f("Empty"), m("z")))
+        assertEquals(shape(two), shape(one.joined(two)))
+        // What is someone's own stays, above things from a file that has nothing in common with it.
+        assertEquals(listOf("own", "a", "b"), listOf(m("own")).joined(listOf(m("a"), m("b"))).map { it.title })
+        // Two folders of one name are two folders, each with its own.
+        val twins = listOf(f("Same", m("a")), f("Same", m("b"))); assertEquals(shape(twins), shape(emptyList<Node>().joined(twins))); assertEquals(shape(twins), shape(twins.joined(twins.map { it.copy(id = it.id + "x") })))
+    }
+
+    @Test fun importKeepsEveryBookmarkInItsPlace() {
+        fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
+        val names = listOf("Plain", "A & B", "1 < 2 > 0", "\"Quoted\" 'it'", "Caf\u00e9 \uD83C\uDF55", "&amp; itself", "</A> or <DL>", "Plain")
+        for (seed in 1..300) {
+            val r = java.util.Random(seed.toLong())
+            fun tree(d: Int): List<Node> = List(r.nextInt(if (d == 0) 6 else 5)) { val t = names[r.nextInt(names.size)]; if (d < 5 && r.nextInt(3) == 0) Node(t, children = tree(d + 1)) else Node(t, "https://s${r.nextInt(6)}.com/?a=1&b=${r.nextInt(3)}") }
+            fun html(l: List<Node>, ind: String): String = l.joinToString("") { if (it.url != null) "$ind<DT><A HREF=\"${esc(it.url!!)}\" ADD_DATE=\"1\" ICON_URI=\"https://x.com/a>b.png\">${esc(it.title)}</A>\r\n" else "$ind<DT><H3 ADD_DATE=\"0\" LAST_MODIFIED=\"1\">${esc(it.title)}</H3>\r\n$ind<DL><p>\r\n${html(it.children, "$ind    ")}$ind</DL><p>\r\n" }
+            val t = tree(0); val file = "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<!-- This is an automatically generated file.\nDO NOT EDIT! <DL> -->\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n${html(t, "    ")}</DL><p>\n"
+            assertEquals("seed $seed", shape(t), shape(parseBookmarks(file)))
+            val got = parseBookmarks(file); val once = emptyList<Node>().joined(got); assertEquals(shape(t), shape(once)); assertEquals(once, once.joined(parseBookmarks(file)))
+            // Taking any part away and importing again brings it back to where it was, as long as things can be told apart.
+            var k = 0; fun own(l: List<Node>): List<Node> = l.map { n -> k++; if (n.url != null) Node("n$k", "https://s$k.com") else Node("n$k", children = own(n.children)) }
+            val u = own(t); val ids = ArrayList<String>(); fun walk(l: List<Node>) { for (n in l) { ids += n.id; walk(n.children) } }; walk(u)
+            for (id in ids) { val less = u.without(id); if (less.isNotEmpty()) assertEquals(shape(u), shape(less.joined(parseBookmarks("<DL><p>${html(u, "")}</DL>")))) }
+        }
+    }
+
+    @Test fun googlesChromeFile() {
+        val f = findBookmarks("""<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<!-- This is an automatically generated file.
+It will be read and overwritten.
+DO NOT EDIT! -->
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>Bookmarks</TITLE>
+<H1>Bookmarks</H1>
+<DL><p>
+    <DT><H3 ADD_DATE="0" LAST_MODIFIED="1">Bookmark Bar</H3>
+    <DL><p>
+    </DL><p>
+    <DT><H3 ADD_DATE="0" LAST_MODIFIED="1">Synced Bookmarks</H3>
+    <DL><p>
+        <DT><H3 ADD_DATE="1" LAST_MODIFIED="2">Games</H3>
+        <DL><p>
+            <DT><A HREF="https://a.com/" ADD_DATE="1" LAST_MODIFIED="2" ICON_URI="https://a.com/i.png">A</A>
+            <DT><A HREF="chrome://flags/" ADD_DATE="1">Flags</A>
+        </DL><p>
+        <DT><A HREF="https://b.com/" ADD_DATE="1">B</A>
+    </DL><p>
+</DL><p>""".byteInputStream())
+        assertEquals(1, f.left); assertEquals("[(Synced Bookmarks, [(Games, [(A, https://a.com/)]), (B, https://b.com/)])]", shape(f.marks).toString()); assertEquals("Mobile bookmarks", f.marks.namedAsChrome()[0].title)
+    }
+
+    @Test fun githubRepositories() {
+        for (u in listOf("https://github.com/Deli5150/GitStore", "https://github.com/Deli5150/GitStore/", "https://www.github.com/Deli5150/GitStore/releases/tag/v1?x=1#y", "http://github.com/Deli5150/GitStore.git", "https://github.com/Deli5150/GitStore/blob/main/a%20b.kt")) assertEquals(u, "Deli5150/GitStore", githubRepo(u))
+        assertEquals("a-b/c.d_e-f", githubRepo("https://github.com/a-b/c.d_e-f"))
+        for (u in listOf("https://github.com/", "https://github.com/Deli5150", "https://github.com/settings/profile", "https://github.com/topics/android", "https://github.com/orgs/google/repositories", "https://gist.github.com/a/b", "https://github.com.evil.com/a/b", "https://evil.com/github.com/a/b", "https://docs.github.com/en/rest", "https://github.com/a/..", "https://github.com/search/advanced", "about:blank")) assertNull(u, githubRepo(u))
     }
 }

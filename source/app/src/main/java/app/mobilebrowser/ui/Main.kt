@@ -496,9 +496,11 @@ private fun Dock(b: Browser, p: Page, collapsed: Boolean, hidden: Boolean, readi
                 val video = !reading && p.media?.let { it.video && it.playing } == true
                 // Private pages aren't handed to other apps, where they would leave a trace.
                 val post = if (p.private || "apollo" !in on || "apollo" !in b.kin) null else redditPost(p.url)
+                val repo = if (p.private || "gitstore" !in on || "gitstore" !in b.kin) null else githubRepo(p.url)
                 val full = compact(b)
                 val wanted = buildList {
                     if (post != null) add("apollo")
+                    if (repo != null) add("gitstore")
                     if (b.loading != null && "downloads" in on) add("downloads")
                     if (reading) add("reader")
                     if (p.translated != null) add("translate")
@@ -519,6 +521,7 @@ private fun Dock(b: Browser, p: Page, collapsed: Boolean, hidden: Boolean, readi
                 }
                 @Composable fun Guest(id: String) = when (id) {
                     "apollo" -> b.kin["apollo"]?.let { icon -> KinButton(icon, "Open in Apollo Delta") { redditPost(p.url)?.let(b::toApollo) } } ?: Unit
+                    "gitstore" -> b.kin["gitstore"]?.let { icon -> KinButton(icon, "Follow in GitStore") { githubRepo(p.url)?.let(b::toGitStore) } } ?: Unit
                     "back" -> GlassButton(I.AutoMirrored.Rounded.ArrowBackIos, "Back") { b.back() }
                     "downloads" -> {
                         val at = b.loading ?: Browser.DONE
@@ -561,7 +564,7 @@ private fun Dock(b: Browser, p: Page, collapsed: Boolean, hidden: Boolean, readi
 }
 
 private val leftGuests = listOf("back", "downloads", "pip", "translate")
-private val rightGuests = listOf("apollo", "mini", "reader", "full", "save")
+private val rightGuests = listOf("apollo", "gitstore", "mini", "reader", "full", "save")
 
 @Composable
 fun Caret(color: Color, h: Dp = 18.dp) = Canvas(Modifier.size(h * 0.7f, h)) {

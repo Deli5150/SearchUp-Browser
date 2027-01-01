@@ -4,4 +4,6 @@
     <string name="shortcut_new">New tab</string>
     <string name="shortcut_private">Private tab</string>
     <string name="tile_search">Start a Search</string>
+    <string name="copier_name">SearchUP: Copy From Chrome</string>
+    <string name="copier_about">Copies your bookmarks from Chrome to SearchUP. It can only see Chrome, only works while you have asked for a copy, and turns itself off afterwards.</string>
 </resources>

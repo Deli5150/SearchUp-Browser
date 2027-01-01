@@ -46,7 +46,7 @@ private val spots = listOf(
     Spot("Website Settings", I.Outlined.Language, "zoom dark desktop reader every site javascript reset"),
     Spot("Translation", I.Outlined.Translate, "language translate download offer"),
     Spot("Features", I.Outlined.ToggleOn, "mini player shrink buttons scroll swipe back open apps pull down refresh reload peek hold link preview"),
-    Spot("Smart Buttons", I.Outlined.AutoAwesome, "reader translate fullscreen picture in picture mini player downloads save back apollo delta reddit notes"),
+    Spot("Smart Buttons", I.Outlined.AutoAwesome, "reader translate fullscreen picture in picture mini player downloads save back apollo delta reddit notes gitstore github follow"),
     Spot("Summarize", I.AutoMirrored.Rounded.ShortText, "summary ai gemini nano qwen offline model download own api key claude openai chatgpt kimi openrouter ollama pinch key points ask question answer"),
     Spot("Website Data", I.Outlined.Storage, "clear cookies cache data history keep"),
     Spot("Developer Tools", I.Outlined.Construction, "inspect console source css"),
@@ -349,6 +349,7 @@ private val smartKinds = listOf(
     Smart("save", "Save to Phone", "On pictures and other files", I.Outlined.SaveAlt, false),
     Smart("back", "Back", "When you can go back", I.AutoMirrored.Rounded.ArrowBackIos, true),
     Smart("apollo", "Open in Apollo Delta", "On Reddit posts", I.Outlined.Forum, false),
+    Smart("gitstore", "Follow in GitStore", "On GitHub repositories", I.Outlined.Storefront, false),
 )
 
 /** A small page that acts out each button in turn. */

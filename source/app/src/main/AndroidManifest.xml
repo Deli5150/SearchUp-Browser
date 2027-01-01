@@ -17,9 +17,12 @@
         <package android:name="com.google.android.gms" />
         <!-- Google's own library refuses to work when it can't see the store. -->
         <package android:name="com.android.vending" />
+        <!-- To copy bookmarks from. -->
+        <package android:name="com.android.chrome" />
         <!-- Apps with a smart button of their own. -->
         <package android:name="app.apollodelta.reddit" />
         <package android:name="app.notes.android" />
+        <package android:name="com.deltaapps.gitstore" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
@@ -84,6 +87,12 @@
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Copies the bookmarks out of Chrome, when asked to. See web/Copier.kt. -->
+        <service android:name=".web.Copier" android:exported="false" android:label="@string/copier_name" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/copier" />
+        </service>
 
         <!-- Websites installed from the page menu. Each has a window of its own among the recent apps. -->
         <activity
