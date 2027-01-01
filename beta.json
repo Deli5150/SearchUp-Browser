@@ -1,24 +1,24 @@
 {
- "code": 53,
- "name": "0.13-beta3",
+ "code": 55,
+ "name": "0.14",
  "minSdk": 31,
  "beta": true,
- "notes": "Going back no longer closes the app, whether you use the B button, the back swipe or the back button. Use Home or swipe up to leave.",
+ "notes": "Bring your bookmarks over from Chrome on your phone: open your bookmarks, tap + and choose Import Bookmarks. Importing again only adds what's new. Swiping back closes the app again when there's nothing left to go back to, while B on a controller never does.",
  "files": {
   "arm64-v8a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta3/SearchUP-arm64-v8a.apk",
-   "size": 47753121,
-   "sha256": "c132c462dc54e1e687b75bedfbfe8f68cbfc0e503dee13c4cf1f11f499b6aa28"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14/SearchUP-arm64-v8a.apk",
+   "size": 47753109,
+   "sha256": "e446b3999418493f808740ed3247debd0fd7ca72197915db71d72c04a0cdae7e"
   },
   "armeabi-v7a": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta3/SearchUP-armeabi-v7a.apk",
-   "size": 20013898,
-   "sha256": "639d15d32a934e8b9c520cbb833d6e3436da8fb3f8e54dfb39e9136ce664b9ac"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14/SearchUP-armeabi-v7a.apk",
+   "size": 20013886,
+   "sha256": "7105cf345c973ab70e3dbb93289e5bd14422e9a31a7e9fd59ae62bc743ad1621"
   },
   "x86_64": {
-   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.13-beta3/SearchUP-x86_64.apk",
-   "size": 55153447,
-   "sha256": "0f57847889d995b7b566c74bf988a9ea5d5d3765e4862a9d642019936288a305"
+   "url": "https://github.com/Deli5150/SearchUp-Browser/releases/download/v0.14/SearchUP-x86_64.apk",
+   "size": 55153435,
+   "sha256": "62b5ee01b624e604eaa61fe8faf08d1ee2b3799979bf410144a82dfc69f50bcf"
   }
  }
 }
