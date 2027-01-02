@@ -1,5 +1,12 @@
 package app.mobilebrowser.core
 
+import java.io.ByteArrayOutputStream
+import java.io.EOFException
+import java.io.IOException
+import java.io.InputStream
+import java.util.zip.ZipException
+import java.util.zip.ZipInputStream
+
 private val entity = Regex("&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z]+);")
 private val href = Regex("""\bHREF\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""", RegexOption.IGNORE_CASE)
 
@@ -13,7 +20,13 @@ private fun decoded(s: String) = entity.replace(s) { m ->
 private fun plain(s: String) = decoded(s.replace(Regex("</?[a-zA-Z][^>]*>"), "")).replace(Regex("\\s+"), " ").trim()
 
 /** What a file held: [marks] just as they were laid out, and how many were [left] out as no browser page is behind them. [zip] is Google's file of someone's Chrome data. */
-class Found(val marks: List<Node>, val left: Int = 0, val zip: Boolean = false)
+class Found(val marks: List<Node>, val left: Int = 0, val zip: Boolean = false) {
+    /** Empty folders can be nested several levels deep in a valid export. */
+    fun hasBookmarks(): Boolean {
+        fun containsLink(nodes: List<Node>): Boolean = nodes.any { it.url != null || containsLink(it.children) }
+        return containsLink(marks)
+    }
+}
 
 /** Reads the bookmarks file every browser can export. Every folder and every bookmark keeps its place, also those that are there twice. */
 fun parseBookmarks(html: String): List<Node> = readMarks(html).marks
@@ -47,22 +60,94 @@ private fun readMarks(html: String): Found {
     return Found(stack.last().items, left)
 }
 
-/** Reads a bookmarks file, or the one inside a zip file. Of everything else in there, such as the history, nothing is kept. */
-fun findBookmarks(from: java.io.InputStream): Found {
-    val max = 64 shl 20; val i = from.buffered(); i.mark(4); val zip = i.read() == 'P'.code && i.read() == 'K'.code; i.reset()
-    // Browsers list their own folders even with nothing in them.
-    fun Found.tidy(zip: Boolean) = Found(marks.filter { it.url != null || it.children.isNotEmpty() }.let { if (zip) it.namedAsChrome() else it }, left, zip)
-    if (!zip) return readMarks(i.readNBytes(max).decodeToString()).tidy(false)
-    val z = java.util.zip.ZipInputStream(i); var best = Found(emptyList()); var named = false
+class BookmarkTooLarge : IOException("Bookmark HTML exceeds the size limit")
+class BookmarkChoice(val entries: List<String>) : IOException("Choose the bookmarks file in this archive")
+
+/** Bound the uncompressed bytes, including when the provider or ZIP has no size information. */
+internal fun InputStream.readBookmarkHtml(limit: Int = 64 shl 20): String {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
     while (true) {
-        val name = (z.nextEntry ?: break).name.lowercase()
-        if (!name.endsWith(".html") && !name.endsWith(".htm")) continue
-        // The reading list is written the same way. File names follow the account's language, so without the word the longest list it is.
-        val sure = "bookmark" in name.substringAfterLast('/'); if (named && !sure) continue
-        val got = readMarks(z.readNBytes(max).decodeToString())
-        if (sure && !named || got.marks.flat().size > best.marks.flat().size) { best = got; named = sure }
+        val n = read(buffer)
+        if (n < 0) return out.toString("UTF-8")
+        if (n > limit - out.size()) throw BookmarkTooLarge()
+        out.write(buffer, 0, n)
     }
-    return best.tidy(true)
+}
+
+// Takeout translates filenames. The reading list uses the same HTML format as bookmarks.
+private val bookmarkNames = setOf(
+    "bookmarks", "lesezeichen", "marcadores", "favoritos", "favoris", "preferiti",
+    "bladwijzers", "zakładki", "закладки", "ブックマーク", "书签", "書籤", "북마크"
+)
+private val otherNames = setOf(
+    "archive_browser", "index", "reading list", "reading_list", "reading-list", "readinglist",
+    "leseliste", "lista de lectura", "lista de leitura", "liste de lecture", "elenco di lettura",
+    "leeslijst", "список для чтения", "リーディング リスト", "阅读清单", "閱讀清單", "읽기 목록"
+)
+
+private fun candidateName(name: String): String? {
+    val path = name.replace('\\', '/').lowercase()
+    if (!path.endsWith(".html") && !path.endsWith(".htm")) return null
+    // Full Takeout archives may also contain HTML from other products.
+    val parent = path.substringBeforeLast('/', "")
+    if (parent.startsWith("takeout/") && parent.substringAfter('/').substringBefore('/') != "chrome") return null
+    val file = path.substringAfterLast('/').substringBeforeLast('.')
+    return file.takeUnless { it in otherNames || it.startsWith("._") }
+}
+
+/** Return the HTML only when identified by name or chosen explicitly. Never guess by link count. */
+private fun ZipInputStream.bookmarkEntry(selectedEntry: String?): String? {
+    val known = mutableListOf<String>()
+    val unknown = mutableListOf<String>()
+    var html: String? = null
+    var entry = nextEntry ?: throw ZipException("Missing ZIP entry")
+    while (true) {
+        val name = entry.name
+        val file = candidateName(name)
+        if (file != null && (selectedEntry == null || name == selectedEntry)) {
+            if (selectedEntry != null) return readBookmarkHtml()
+            if (file in bookmarkNames) {
+                known += name
+                if (known.size == 1) html = readBookmarkHtml()
+            } else unknown += name
+        }
+        entry = nextEntry ?: break
+    }
+    if (selectedEntry != null) throw ZipException("The selected file is no longer in the archive")
+    if (known.size == 1) return html
+    val choices = known.ifEmpty { unknown }
+    if (choices.isNotEmpty()) throw BookmarkChoice(choices)
+    return null
+}
+
+/** To resolve [BookmarkChoice], reopen the archive and pass the full chosen name as [selectedEntry]. */
+fun findBookmarks(from: InputStream, selectedEntry: String? = null): Found {
+    val input = from.buffered()
+    input.mark(4)
+    val zip = input.read() == 'P'.code && input.read() == 'K'.code
+    val emptyZip = zip && input.read() == 5 && input.read() == 6
+    input.reset()
+    val html = when {
+        !zip && selectedEntry != null -> throw ZipException("Expected a ZIP archive")
+        !zip -> input.readBookmarkHtml()
+        emptyZip -> {
+            repeat(22) { if (input.read() == -1) throw ZipException("Incomplete ZIP header") }
+            if (selectedEntry != null) throw ZipException("The selected file is no longer in the archive")
+            return Found(emptyList(), zip = true)
+        }
+        else -> try {
+            ZipInputStream(input).use { it.bookmarkEntry(selectedEntry) } ?: return Found(emptyList(), zip = true)
+        } catch (e: EOFException) {
+            throw ZipException("Incomplete ZIP archive").apply { initCause(e) }
+        } catch (e: IllegalArgumentException) {
+            throw ZipException("Invalid ZIP entry").apply { initCause(e) }
+        }
+    }
+    val got = readMarks(html)
+    // Browsers list their own folders even with nothing in them.
+    val items = got.marks.filter { it.url != null || it.children.isNotEmpty() }
+    return Found(if (zip) items.namedAsChrome() else items, got.left, zip)
 }
 
 /** Google's file has other names for Chrome's own folders than Chrome does on the phone. */

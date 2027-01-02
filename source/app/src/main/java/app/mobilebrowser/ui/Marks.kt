@@ -260,7 +260,13 @@ fun MarksPanel(b: Browser, unlock: (String, () -> Unit) -> Unit, side: () -> Flo
     fun shut(s: Space) = s.locked && s.id !in free
     LaunchedEffect(now?.id) { chosen = null; b.space = now?.id }
     // Bookmarks that were brought in while this was open are shown.
-    LaunchedEffect(b.space, spaces.size) { val i = spaces.indexOfFirst { it.id == b.space }; if (i >= 0 && i != pager.targetPage) pager.animateScrollToPage(i) }
+    LaunchedEffect(b.space, spaces.size) {
+        // A space that has just been added can't be gone to until it has been laid out, and the way there ends early without saying so.
+        for (n in 0..9) {
+            val i = spaces.indexOfFirst { it.id == b.space }; if (i < 0 || i == pager.targetPage && i == pager.settledPage) break
+            withFrameNanos { }; if (n < 3) pager.animateScrollToPage(i) else pager.scrollToPage(i)
+        }
+    }
     BackHandler { if (lifted != null) lifted = null else if (chosen != null) chosen = null else close() }
     var bring by remember { mutableStateOf(false) }; val import = { bring = true }
 
@@ -383,16 +389,35 @@ fun MarksPanel(b: Browser, unlock: (String, () -> Unit) -> Unit, side: () -> Flo
 
 private fun List<Node>.every(): Set<String> = flatMap { listOf(it.id) + it.children.every() }.toSet()
 
-/** Reads a bookmarks file into [space], or into a space of its own, as Chrome's always are. [then] is given the space they went to. */
-private fun take(b: Browser, uri: Uri, space: String?, then: (String) -> Unit) = b.launch {
-    val got = withContext(Dispatchers.IO) { runCatching { b.app.contentResolver.openInputStream(uri)!!.use(::findBookmarks) }.getOrNull() }
-    if (got == null || got.marks.isEmpty()) b.say("No bookmarks found in that file") else adopt(b, got, space, then = then)
+private data class ImportDocument(val uri: Uri, val entry: String? = null)
+private enum class ImportMode { CHOOSE, CHROME, GOOGLE }
+
+/** Keep file access and parsing off the UI thread. A cancelled sheet cannot commit an import. */
+private suspend fun readDocument(b: Browser, document: ImportDocument): Found = withContext(Dispatchers.IO) {
+    val stream = b.app.contentResolver.openInputStream(document.uri) ?: throw java.io.FileNotFoundException()
+    stream.use { findBookmarks(it, document.entry) }
+}
+
+private fun importError(error: Exception) = when (error) {
+    is BookmarkTooLarge -> "The bookmarks file is over 64 MiB. Export a smaller file and try again."
+    is java.util.zip.ZipException -> "Couldn't read this ZIP. Download a fresh ZIP export from Google Takeout."
+    is SecurityException -> "Access to the file was denied. Choose it again from Downloads."
+    is java.io.FileNotFoundException -> "Couldn't open the file. Download it to your phone, then choose it again."
+    is java.io.IOException -> "Couldn't finish reading the file. Check the download and try again."
+    else -> "Couldn't read this format. Choose a browser bookmarks HTML file or a Google Takeout ZIP."
 }
 
 /** Adds what was [got] to the bookmarks. [short] says why it isn't everything. */
 fun adopt(b: Browser, got: Found, space: String?, short: String? = null, report: String? = null, then: (String) -> Unit = {}) {
     fun tell(t: String) = if (report == null) b.say(t) else b.say(t, "Copy Report") { b.copy("Report", report) }
-    if (got.marks.isEmpty() || short != null && got.marks.flat().isEmpty()) { tell(if (short == null) "There are no bookmarks in Chrome" else "Nothing was copied. $short"); return }
+    if (!got.hasBookmarks()) {
+        tell(when {
+            short != null -> "Nothing was copied. $short"
+            got.left > 0 -> "No web links to copy. SearchUP imports HTTP and HTTPS bookmarks."
+            else -> "There are no bookmarks in Chrome"
+        })
+        return
+    }
     val name = if (got.zip) "Chrome" else "Imported"
     val old = b.saved.spaces.firstOrNull { if (got.zip) it.name == name else it.id == space }; val to = old ?: Space(name, "tray", 0)
     fun with(l: List<Node>) = (if (got.zip) l.namedAsChrome() else l).joined(got.marks)
@@ -408,44 +433,201 @@ private fun List<Node>.folders(): Int = sumOf { if (it.url != null) 0 else 1 + i
 /** Google's export page with only Chrome ticked. */
 private const val TAKEOUT = "https://takeout.google.com/settings/takeout/custom/chrome"
 
-/** Brings bookmarks from elsewhere. Chrome on a phone can't export them, so they are read off its screens, or Google is asked for its copy. */
+private const val EXPORTS = "https://takeout.google.com/manage"
+
 @Composable
 fun ImportSheet(b: Browser, space: String?, close: () -> Unit, then: (String) -> Unit = {}) {
-    var copy by remember { mutableStateOf(false) }; var google by remember { mutableStateOf(false) }; val up = { copy = false; google = false; Copier.forget() }
-    Sheet(if (copy) "Copy From Chrome" else if (google) "From Your Google Account" else "Import Bookmarks", { Copier.forget(); close() }, back = if (copy || google) up else null, tall = true) {
-        BackHandler(copy || google) { up() }
-        val context = LocalContext.current; val slide = LocalClose.current
-        val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) { take(b, u, space, then); slide() } }
-        fun tell(t: String) = android.widget.Toast.makeText(context, t, android.widget.Toast.LENGTH_SHORT).show()
-        fun pick(vararg types: String) { runCatching { load.launch(arrayOf(*types)) }.onFailure { tell("No app on this phone can pick files") } }
-        fun go(action: String, data: Uri? = null) { runCatching { context.startActivity(android.content.Intent(action, data)) }.onFailure { tell("Open it in your phone's settings") } }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-            if (copy) {
-                val gone by rememberUpdatedState(slide)
-                // It starts by itself once it may, and has this out of the way by then.
-                val here = LocalWindowInfo.current.isWindowFocused; LaunchedEffect(here) { if (!here) { while (!Copier.allowed(context)) delay(300); gone() } }
-                Group("One Permission First", "This permission lets an app read the screen. SearchUP's only works in Chrome, only while it copies, and turns itself off when it's done. Nothing in Chrome is changed.") {
-                    Line("Turn It On", "Find \u201CSearchUP: Copy From Chrome\u201D, often under Downloaded apps. Copying then starts by itself", lead = { Glyph(I.Outlined.AccessibilityNew) }) { Copier.ask(); go(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS) }
-                }
-                Group("If Android Says It's Restricted", "Android does this with apps that aren't from the Play Store. The three dots only offer it after you've tried to turn it on once.") {
-                    Line("Open App Info", "Tap the three dots at the top, then Allow restricted settings, and try again", lead = { Glyph(I.Outlined.Info) }) { Copier.ask(); go(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)) }
-                }
-            } else if (google) {
-                Group(note = "This only has the bookmarks Chrome keeps in your account, not those kept on the phone. The zip file also holds your Chrome history, so delete it once you're done. SearchUP only takes the bookmarks.") {
-                    Line("1. Ask Google for a Copy", "Opens in Chrome. Tap Next step, then Create export", lead = { Glyph(I.AutoMirrored.Outlined.OpenInNew) }) {
-                        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(TAKEOUT)).setPackage(Copier.CHROME)) }.onFailure { slide(); b.shelf = null; b.open(TAKEOUT, false) }
+    var mode by remember { mutableStateOf(ImportMode.CHOOSE) }
+    var request by remember { mutableStateOf<CopyRequest?>(null) }
+    var document by remember { mutableStateOf<ImportDocument?>(null) }
+    var choices by remember { mutableStateOf<Pair<Uri, List<String>>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    fun cancelRequest() { request?.let(Copier::forget); request = null }
+    fun up() {
+        cancelRequest()
+        error = null
+        when {
+            document != null -> document = null
+            choices != null -> choices = null
+            else -> mode = ImportMode.CHOOSE
+        }
+    }
+    DisposableEffect(Unit) { onDispose { request?.let(Copier::forget) } }
+    val title = when {
+        choices != null -> "Choose Bookmark HTML"
+        mode == ImportMode.CHROME -> "Copy From Chrome"
+        mode == ImportMode.GOOGLE -> "Google Takeout"
+        else -> "Import Bookmarks"
+    }
+    val nested = mode != ImportMode.CHOOSE || choices != null || document != null
+    Sheet(title, { document = null; cancelRequest(); close() }, back = if (nested) ::up else null, tall = true) {
+        BackHandler(nested) { up() }
+        val context = LocalContext.current
+        val slide by rememberUpdatedState(LocalClose.current)
+        val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) { error = null; document = ImportDocument(uri) }
+        }
+        fun pick(zipOnly: Boolean) {
+            val types = mutableListOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
+            if (!zipOnly) types.addAll(listOf("text/html", "application/xhtml+xml"))
+            runCatching { picker.launch(types.toTypedArray()) }.onFailure { error = "No app on this phone can pick files." }
+        }
+        fun takeout(url: String) {
+            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url)).setPackage(Copier.CHROME)
+            runCatching { context.startActivity(intent) }.onFailure { slide(); b.shelf = null; b.open(url, false) }
+        }
+        fun settings(action: String, data: Uri? = null) {
+            runCatching { context.startActivity(android.content.Intent(action, data)) }.onFailure {
+                cancelRequest()
+                error = "Couldn't open Android settings. You can also import a file."
+            }
+        }
+        fun startCopy() {
+            error = null
+            cancelRequest()
+            val enabled = Copier.allowed(context)
+            request = Copier.ask()
+            if (!enabled) settings(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        }
+
+        val window = LocalWindowInfo.current
+        // The enabled setting can change before Android connects the service.
+        LaunchedEffect(request) {
+            val current = request ?: return@LaunchedEffect
+            var away = false
+            var returnedAt: Long? = null
+            while (true) {
+                val now = android.os.SystemClock.elapsedRealtime()
+                val enabled = Copier.allowed(context)
+                when (current.status(now, enabled)) {
+                    CopyRequest.State.WAITING -> {
+                        if (!window.isWindowFocused) { away = true; returnedAt = null }
+                        else if (away && !enabled) {
+                            // Give Android time to publish a permission change after returning.
+                            val returned = returnedAt ?: now.also { returnedAt = it }
+                            if (now - returned >= 2_000L) {
+                                cancelRequest()
+                                error = "Accessibility is still off. Try Start Copy again or import a file."
+                                return@LaunchedEffect
+                            }
+                        }
+                        delay(250)
                     }
-                    Line("2. Download It", "Google emails you a link when it's ready, often within minutes", lead = { Glyph(I.Outlined.MailOutline) }) { }
-                    Line("3. Choose the Zip File", "There's no need to unpack it", lead = { Glyph(I.Outlined.FolderZip) }) { pick("application/zip", "application/x-zip-compressed", "application/octet-stream") }
+                    CopyRequest.State.STARTED -> { slide(); return@LaunchedEffect }
+                    CopyRequest.State.EXPIRED -> {
+                        cancelRequest()
+                        error = "The Chrome copy service didn't start. Check Accessibility, retry, or import a file."
+                        return@LaunchedEffect
+                    }
+                    CopyRequest.State.CANCELLED -> {
+                        request = null
+                        error = "A copy is already in progress or has stopped. Try again when it's finished."
+                        return@LaunchedEffect
+                    }
                 }
-            } else {
-                if (Copier.installed(context)) Group("From Chrome on This Phone", "SearchUP opens Chrome and goes through your bookmarks by itself, every one with its folder. It takes a second or two for each, and the phone has to be left alone meanwhile.") {
-                    Line("Copy Every Bookmark", lead = { Glyph(I.Outlined.BookmarkAdd) }) { if (Copier.allowed(context)) { slide(); Copier.ask() } else copy = true }
+            }
+        }
+        LaunchedEffect(document) {
+            val file = document ?: return@LaunchedEffect
+            val got = try {
+                readDocument(b, file).also { if (document !== file) return@LaunchedEffect }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: BookmarkChoice) {
+                if (document !== file) return@LaunchedEffect
+                choices = file.uri to e.entries
+                null
+            } catch (e: Exception) {
+                if (document !== file) return@LaunchedEffect
+                error = importError(e)
+                null
+            }
+            document = null
+            if (got == null) return@LaunchedEffect
+            if (!got.hasBookmarks()) {
+                error = when {
+                    got.left > 0 -> "The file contains only unsupported addresses. SearchUP imports HTTP and HTTPS links."
+                    got.zip -> "No bookmarks found in this ZIP. Check the Google account and include Chrome bookmarks in the export."
+                    else -> "No bookmarks found. Choose the HTML file exported by your browser."
                 }
-                Copier.report?.let { r -> Group(note = "What stood in the way the last time, without the names or addresses of any bookmarks. It isn't sent to anyone.") { Line("Copy Report", lead = { Glyph(I.Outlined.BugReport) }) { b.copy("Report", r); slide() } } }
-                Group("Other Ways") {
-                    Line("From Your Google Account", "What Chrome keeps in your account, as a file from Google", lead = { Glyph(I.Outlined.CloudDownload) }) { google = true }
-                    Line("From a File", "The HTML file any browser exports", lead = { Glyph(I.Outlined.BookmarkBorder) }) { pick("text/html", "application/xhtml+xml", "application/zip") }
+                return@LaunchedEffect
+            }
+            slide()
+            adopt(b, got, space, then = then)
+        }
+
+        error?.let {
+            Text(it, Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        }
+        val archive = choices
+        when {
+            document != null -> {
+                LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp))
+                Text("Reading bookmarks…", Modifier.padding(24.dp))
+            }
+            archive != null -> {
+                Text("Select the bookmarks file in this ZIP. Skip reading lists and browser history.",
+                    Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                    items(archive.second) { path ->
+                        Text(path, Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                            error = null
+                            document = ImportDocument(archive.first, path)
+                        }.padding(horizontal = 24.dp, vertical = 16.dp))
+                    }
+                }
+            }
+            else -> Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+                when (mode) {
+                    ImportMode.CHROME -> {
+                        Group("Chrome on This Phone", "Accessibility lets SearchUP read Chrome's bookmark screens. It only works in Chrome, only while copying, and turns itself off when it's done. Nothing in Chrome is changed.") {
+                            if (request == null) {
+                                Line("Start Copy", "If prompted, turn on “SearchUP: Copy From Chrome” under Accessibility.", lead = { Glyph(I.Outlined.AccessibilityNew) }) { startCopy() }
+                            } else {
+                                Line("Cancel Request", "Waiting for Android to start the copy service…", lead = { Glyph(I.Outlined.Close) }) { cancelRequest() }
+                            }
+                        }
+                        Group("If Android Says It's Restricted", "Android does this with apps that aren't from the Play Store. The three dots only offer it after you've tried to turn it on once. You can also import a file instead.") {
+                            Line("Open App Info", "Tap the three dots at the top, then Allow restricted settings. Come back here and tap Start Copy", lead = { Glyph(I.Outlined.Info) }) {
+                                cancelRequest()
+                                settings(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            }
+                        }
+                    }
+                    ImportMode.GOOGLE -> {
+                        Group("Chrome Bookmarks in Your Google Account", "This is a one-time import. Phone-only bookmarks stay on the phone. A Takeout ZIP may contain history and other private data. Keep it private and delete it when finished.") {
+                            Line("1. Request an Export", "Select Chrome bookmarks in Google Takeout, choose ZIP and create the export.", lead = { Glyph(I.AutoMirrored.Outlined.OpenInNew) }) { takeout(TAKEOUT) }
+                            Line("2. Open My Exports", "Download the ready ZIP from Google Takeout or use the link Google emails you.", lead = { Glyph(I.Outlined.CloudDownload) }) { takeout(EXPORTS) }
+                            Line("3. Choose the ZIP File", "Use the downloaded ZIP without unpacking it.", lead = { Glyph(I.Outlined.FolderZip) }) { pick(true) }
+                        }
+                    }
+                    ImportMode.CHOOSE -> {
+                        if (Copier.installed(context)) {
+                            Group("From Chrome on This Phone", "SearchUP opens Chrome to read your bookmarks and folders. Allow a few seconds per bookmark and leave the phone alone while it copies.") {
+                                Line("Copy Every Bookmark", lead = { Glyph(I.Outlined.BookmarkAdd) }) {
+                                    error = null
+                                    mode = ImportMode.CHROME
+                                    if (Copier.allowed(context)) startCopy()
+                                }
+                            }
+                        } else {
+                            Text("Direct copying requires Google Chrome to be installed and enabled. You can still import from a file.",
+                                Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Copier.report?.let { report ->
+                            Group(note = "Copy the last diagnostic report without bookmark names or addresses. Review it before sharing.") {
+                                Line("Copy Report", lead = { Glyph(I.Outlined.BugReport) }) { b.copy("Report", report); slide() }
+                            }
+                        }
+                        Group("Import a File") {
+                            Line("From Your Google Account", "Import a Chrome bookmark export from Google Takeout.", lead = { Glyph(I.Outlined.CloudDownload) }) {
+                                error = null
+                                mode = ImportMode.GOOGLE
+                            }
+                            Line("From a File", "Choose bookmark HTML or a Google Takeout ZIP.", lead = { Glyph(I.Outlined.BookmarkBorder) }) { pick(false) }
+                        }
+                    }
                 }
             }
         }

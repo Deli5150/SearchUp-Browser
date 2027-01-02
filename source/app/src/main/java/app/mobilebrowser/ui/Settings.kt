@@ -227,7 +227,9 @@ private fun SettingsPage(b: Browser, page: String, unlock: (String, () -> Unit) 
                 Line("Restore From a File", lead = { Glyph(I.Outlined.FileDownload) }) { load.launch(arrayOf("application/json", "application/octet-stream")) }
             }
             var bring by remember { mutableStateOf(false) }
-            Group(note = "From Chrome on this phone, or from the file any browser exports.") { Line("Import Bookmarks", lead = { Glyph(I.Outlined.BookmarkBorder) }) { bring = true } }
+            Group("Bring Bookmarks Into SearchUP", "Import once from Chrome on this phone, a Google Takeout ZIP or a browser's HTML file.") {
+                Line("Import Bookmarks", lead = { Glyph(I.Outlined.BookmarkBorder) }, trail = { More() }) { bring = true }
+            }
             if (bring) ImportSheet(b, null, { bring = false })
         }
         "Website Settings" -> {
@@ -387,13 +389,13 @@ private fun SyncGroup(b: Browser) {
     val s = b.sync; val what = "Your settings, bookmarks, pins, tab switcher layout, site search shortcuts and sites with their own settings"
     @Composable fun State(idle: String) = Text(s.trouble ?: if (s.busy) "Syncing\u2026" else idle, Modifier.padding(horizontal = 32.dp).padding(bottom = 9.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodySmall, color = if (s.trouble != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
     if (!s.on) {
-        Group("Google Sync", "$what stay the same on every phone you sign in on. They're kept in a private part of your own Google Drive. Open tabs, history and passwords aren't sent.") {
-            Line("Sign In With Google", lead = { Glyph(I.Outlined.CloudSync) }, trail = { More() }) { s.connect() }
+        Group("Sync SearchUP With Google Drive", "$what stay the same across your SearchUP devices. Open tabs, history and passwords stay on your phone. To bring in Chrome bookmarks, use Import Bookmarks below.") {
+            Line("Sign In With Google", "Sync SearchUP data in your private Google Drive folder.", lead = { Glyph(I.Outlined.CloudSync) }, trail = { More() }) { s.connect() }
             s.remedy?.let { Line("${it.first} Google Play Services", lead = { Glyph(I.Outlined.Build) }, trail = { More() }) { s.mend() } }
         }
         if (s.trouble != null || s.busy) State("")
     } else {
-        Group("Google Sync", "$what sync by themselves. Locked spaces are included and stay locked. Beta Updates is set on each phone.") {
+        Group("Sync SearchUP With Google Drive", "$what sync across SearchUP devices. Locked spaces stay locked. Beta Updates is set on each phone. For Chrome, use Import Bookmarks below.") {
             Line(if (s.lapsed) "Sign In Again" else "Sync Now", s.email, lead = { Glyph(I.Outlined.CloudSync) }, value = if (s.lapsed || s.busy) null else ago(s.last)) { s.now() }
             Line("Turn Off on This Phone", lead = { Glyph(I.Outlined.CloudOff) }) { s.leave() }
             Line("Delete the Copy at Google", lead = { Glyph(I.Outlined.DeleteOutline) }, color = MaterialTheme.colorScheme.error) {
